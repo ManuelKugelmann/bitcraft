@@ -11,12 +11,17 @@ Any other branch is published under `/bitcraft/<branch>/` and removed again when
 
 ## How it works
 
-- `content/cv.js` holds all text. The page, the 3D scene and the printed CV are built from it.
+- `content/cv.js` holds all text. The page, the 3D reel and the printed CV are built from it.
 - The page is plain HTML and CSS. It works without scripts and without WebGL, and it prints as a CV.
-- On top of it runs a three.js scene. Scrolling flies through the projects: distant bubbles show a picture and a title,
-  the details fill in up close.
-- Each project has a sculpture, modelled in code (`tools/sculptures.mjs`) and baked into a signed distance volume. The
-  shader (`src/scene/sculpture.js`) marches through two volumes at once and blends them, so one object melts into the next.
+- On top of it runs a three.js scene: a reel of figures drawn in light lines, one per project. Every figure is the same
+  3000 short pieces of line in the same order (`src/scene/lines-format.js`), so one figure flows into the next. The reel
+  plays by itself and stops at the first wheel, touch or key; the Play button starts it again.
+- Most figures are rebuilt from a picture. `tools/trace.py` estimates depth (Depth Anything V2 Small), traces the depth
+  discontinuities and creases, rebuilds the chains as straight runs, arcs, ellipses and smooth curves, and gives each
+  point its depth: `traces/<id>.json`. Pointing at a figure (or tapping it) shows the picture it comes from.
+  Two figures are drawn in code (`tools/drawn.mjs`). `tools/figures.mjs` cuts all of them into pieces: `public/lines/<id>.lin`.
+- `refs/` (not in the repository) keeps the reference pictures, with `refs/SOURCES.md` listing where each one comes from
+  and `refs/_trace.sh` recording which picture and options each figure is rebuilt from.
 
 ## Commands
 
@@ -25,17 +30,24 @@ npm install
 npm run dev                          # http://localhost:8090
 npm test
 npm run build
-npm run sculpt -- puffer             # bake one sculpture (all without a name)
-npm run shots -- thumbs puffer       # its thumbnail, rendered in the installed Chrome
-npm run shots -- page 0 1 1.5 --tall # pictures of the flight in shots/
+python -I tools/trace.py <picture> <id> [--crop=l,t,r,b] [--photo=n] [--preview=out.jpg]   # needs opencv, scipy, torch, transformers
+node tools/figures.mjs [id ...]      # traces and drawings -> public/lines
+npm run shots -- thumbs [id ...]     # thumbnails, rendered in the installed Chrome
+npm run shots -- page 0 1 1.5 --tall # pictures of the reel in shots/ (--photo: with the picture shown)
 npm run shots -- fallback --soft     # a device without a graphics card must land on the flat page
 npm run shots -- page 0 --size=1200x630 --out=public/og.jpg   # the link preview image
 ```
 
-Fonts: Bodoni Moda, IBM Plex Sans and IBM Plex Mono (SIL Open Font License), served from this site.
+Fonts: IBM Plex Sans and IBM Plex Mono (SIL Open Font License), served from this site.
 
 ## Picture credits
 
-- `public/img/autostadt.webp`: car tower at the Autostadt, Wolfsburg. Photo by Triple-green, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ausliefert%C3%BCrme_(37289468880).jpg); cropped and scaled, and offered here under the same licence.
-- `public/img/setalight.webp`: set.a.light 3D, version 2.5, from the [press material](https://www.elixxier.com/en/press/) of elixxier Software GmbH; cropped and scaled.
+Pictures from client sites are used with the clients' consent; each is shown with its credit and a link to its source.
 
+- `public/img/vending.webp`: iovent GmbH, from [iovent.net](https://www.iovent.net/produkte); cropped.
+- `public/img/wheel.webp`: Usaneers GmbH, from [usaneers.de](https://www.usaneers.de/simulatoren-trainings/).
+- `public/img/vr.webp`: Usaneers GmbH, 2017, from the [archived samples page](https://web.archive.org/web/20170811132608/http://www.usaneers.de:80/index.php/samples).
+- `public/img/softbox.webp`: set.a.light 3D, version 2.5, from the [press material](https://www.elixxier.com/en/press/) of elixxier Software GmbH; cropped.
+- `public/img/ship.webp`: key art of Warstory – Europe in Flames, Chimera Entertainment GmbH, from [chimera-entertainment.com](https://chimera-entertainment.com/warstory/); cropped.
+- `public/img/parking.webp`: PALIS, from [palis.de](https://www.palis.de/automatic-parking-products/round-palis/).
+- `public/img/joyce.webp`: Schneider Joyce PCW 8256. Photo by Bobo11, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Schneider-Joyce-PCW-8256--Museum-Enter-6094720_(cropped).jpg); cropped and scaled, and offered here under the same licence.

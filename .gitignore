@@ -11,3 +11,6 @@ replicate.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Reference pictures: kept on disk for tracing, with their sources, not published
+refs/

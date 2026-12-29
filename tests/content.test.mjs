@@ -2,52 +2,49 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { stations, history, education, skills, person } from '../content/cv.js';
-import { sculptures } from '../tools/sculptures.mjs';
+import { stations, core, side, history, education, skills, person } from '../content/cv.js';
 import { VIEWS } from '../src/scene/views.js';
-import { N, HALO } from '../src/scene/volume-format.js';
 import { COUNT, BYTES } from '../src/scene/lines-format.js';
 import { body } from '../src/page.js';
 
-test('every station has its text, sculpture, thumbnail and pictures', () => {
+test('every station has its text, figure, thumbnail, skills and picture', () => {
     assert.equal(new Set(stations.map((s) => s.id)).size, stations.length);
     for (const s of stations) {
-        for (const key of ['title', 'years', 'client', 'role', 'lead', 'object']) assert.ok(s[key], `${s.id}: ${key}`);
-        assert.ok(s.points.length && s.tags.length, s.id);
+        for (const key of ['title', 'years', 'client', 'lead', 'object']) assert.ok(s[key], `${s.id}: ${key}`);
+        assert.ok(s.points.length >= 2 && s.tags.length, s.id);
+        assert.ok(s.skills.length && s.skills.every((k) => core.includes(k)), `${s.id}: skills`);
         assert.match(s.accent, /^#[0-9a-f]{6}$/);
-        assert.ok(sculptures[s.id] && VIEWS[s.id], `${s.id}: sculpture`);
+        assert.ok(VIEWS[s.id], `${s.id}: view`);
         assert.ok(existsSync(`public/thumbs/${s.id}.webp`), `${s.id}: thumbnail`);
-        if (s.image) assert.ok(existsSync(`public/img/${s.image.src}`) && s.image.alt, `${s.id}: image`);
+        // A picture is shown with its credit and a link to where it comes from.
+        if (s.image) assert.ok(existsSync(`public/img/${s.image.src}`) && s.image.alt && s.image.credit && /^https:\/\//.test(s.image.source), `${s.id}: image`);
         for (const l of s.links ?? []) assert.match(l.href, /^https:\/\//);
     }
+    for (const k of core) assert.ok(stations.some((s) => s.skills.includes(k)), `${k}: no station`);
 });
 
-test('every sculpture has its figure of light lines', () => {
-    for (const id of Object.keys(sculptures)) {
+test('every stop of the reel has its figure of light lines', () => {
+    for (const id of ['bits', ...stations.map((s) => s.id)]) {
         const raw = gunzipSync(readFileSync(`public/lines/${id}.lin`));
         assert.equal(raw.length, COUNT * BYTES, id);
         let lit = 0;
         for (let i = 0; i < COUNT; i++) if (raw[i * BYTES + 15] > 0) lit++;
-        assert.ok(lit > COUNT * 0.5, `${id}: ${lit} lines`);
+        assert.ok(lit > 300, `${id}: ${lit} lit pieces`);
     }
-});
-
-test('baked volumes are complete and hold a closed object', () => {
-    for (const id of Object.keys(sculptures)) {
-        const raw = gunzipSync(readFileSync(`public/vol/${id}.vol`));
-        assert.equal(raw.length, N ** 3 * 2 + HALO ** 3, id);
-        let filled = 0;
-        for (let i = 1; i < N ** 3; i++) { if (i % N) raw[i] = raw[i] + raw[i - 1]; if (raw[i] < 127) filled++; }
-        assert.ok(filled > N ** 3 * 0.005 && filled < N ** 3 * 0.5, `${id}: ${filled}`);
-        assert.ok(raw[0] > 127, `${id}: corner is empty`);
-    }
+    // Nothing is published that the reel does not use.
+    const used = new Set(['bits', ...stations.map((s) => s.id)]);
+    for (const f of readdirSync('public/lines')) assert.ok(used.has(f.replace('.lin', '')), `public/lines/${f} is unused`);
+    const shown = new Set(stations.filter((s) => s.image).map((s) => s.image.src));
+    for (const f of readdirSync('public/img')) assert.ok(shown.has(f), `public/img/${f} is unused`);
 });
 
 test('the CV lists are filled and the page carries them without a script', () => {
-    assert.ok(history.length > 15 && education.length && skills.length && person.links.length);
+    assert.ok(history.length > 15 && education.length && skills.length && person.links.length && side.length);
     assert.ok(existsSync('public/og.jpg'), 'link preview image');
     const html = body('/bitcraft/dev/');
     for (const s of stations) assert.ok(html.includes(`id="${s.id}"`) && html.includes(`/bitcraft/dev/thumbs/${s.id}.webp`), s.id);
+    for (const s of side) assert.ok(html.includes(s.what), s.what);
+    for (const k of core) assert.ok(html.includes(`>${k}<`), k);
 });
 
 test('no private contact data or absolute asset paths in the sources', () => {
@@ -55,6 +52,6 @@ test('no private contact data or absolute asset paths in the sources', () => {
     for (const f of files) {
         const s = readFileSync(f, 'utf8');
         assert.doesNotMatch(s, /[\w.]+@(gmail|googlemail)\.com/i, f);
-        assert.doesNotMatch(s, /(src|href)="\/(vol|thumbs|img)\//, f);
+        assert.doesNotMatch(s, /(src|href)="\/(lines|thumbs|img)\//, f);
     }
 });

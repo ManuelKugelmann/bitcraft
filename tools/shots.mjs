@@ -1,5 +1,5 @@
 // Pictures of the page in the installed Chrome.
-//   node tools/shots.mjs thumbs [id ...]     thumbnails of the sculptures -> public/thumbs
+//   node tools/shots.mjs thumbs [id ...]     thumbnails of the figures -> public/thumbs
 //   node tools/shots.mjs page 0 1 1.5 ...    the flight at these stops -> shots/ (--tall for a phone, --url=... for a deployed page)
 //   node tools/shots.mjs plain --url=...     the page without scripts and the printed CV -> shots/plain.jpg, shots/cv.pdf
 //   node tools/shots.mjs grab out.jpg --url=...   a picture of any page, for project pictures (--wait=ms before the shot)
@@ -24,7 +24,7 @@ try {
     page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) problems.push(m.text()); });
     page.on('pageerror', (e) => problems.push(String(e)));
     page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
-    await page.setViewport(size ? { width: size[0], height: size[1] } : what === 'thumbs' ? { width: 1024, height: 1024 } : tall ? { width: 412, height: 860, deviceScaleFactor: 2 } : { width: 1600, height: 900 });
+    await page.setViewport(size ? { width: size[0], height: size[1] } : what === 'thumbs' ? { width: 420, height: 420, deviceScaleFactor: 2 } : tall ? { width: 412, height: 860, deviceScaleFactor: 2 } : { width: 1600, height: 900 });
     if (what === 'grab') {
         await page.goto(url, { waitUntil: 'networkidle2', timeout: 40000 });
         await new Promise((ok) => setTimeout(ok, Number(flag('wait') ?? 2500)));
@@ -48,7 +48,8 @@ try {
         console.log('plain page and CV written');
     } else {
     const t0 = Date.now();
-    await page.goto(`${url}?fly${flag('look') || what === 'thumbs' ? `&look=${flag('look') ?? 'solid'}` : ''}`, { waitUntil: 'domcontentloaded' });
+    // `still`: the reel does not play by itself. --photo shows the picture behind each figure.
+    await page.goto(`${url}?fly&still`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: soft ? 110000 : 45000 });
     console.log(`ready after ${Date.now() - t0} ms on ${await page.evaluate(() => { const g = window.__flight.flight.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; })}`);
     if (what === 'thumbs') {
@@ -57,19 +58,17 @@ try {
         await page.addStyleTag({ content: 'body > *:not(#scene) { visibility: hidden !important } .panel, .intro { display: none !important }' });
         for (const id of ids) {
             await page.evaluate(async (name) => {
-                const { flight } = window.__flight, s = flight.sculpture, i = flight.stops.findIndex((x) => x.id === name);
-                await s.load(name);
+                const { flight } = window.__flight, i = flight.stops.findIndex((x) => x.id === name);
+                await flight.lines.load(name);
                 window.__still = { flight, i };
-                flight.fixed = true; flight.ratio = 1; flight.resize();
+                flight.fixed = true; flight.ratio = 2; flight.resize(); flight.bold = 1.6;
                 if (!flight.live) { flight.live = flight.render; flight.render = () => {}; }
-                flight.place = () => [0, 0, 1.12]; flight.shown = 1; flight.stop = i;
-                flight.bubbles = flight.bubbles.map((b) => { if (b) b.ball.visible = b.label.visible = false; return null; });
-                flight.years = flight.years.map((m) => { if (m) m.visible = false; return null; });
-                flight.dust.visible = false;
+                flight.place = () => [0, 0, 1.6]; flight.shown = 1; flight.stop = i;
+                flight.dust.visible = false; flight.back.visible = false; flight.renderer.setClearColor(0x0b0b0e, 1);
                 flight.live(i, 0, 0.001);
                 await new Promise((ok) => requestAnimationFrame(() => { flight.live(i, 0, 0.001); requestAnimationFrame(ok); }));
             }, id);
-            await page.screenshot({ path: `public/thumbs/${id}.webp`, type: 'webp', quality: 82, clip: { x: 0, y: 0, width: 1024, height: 1024, scale: 0.5 } });
+            await page.screenshot({ path: `public/thumbs/${id}.webp`, type: 'webp', quality: 82, clip: { x: 0, y: 0, width: 420, height: 420 } });
         }
         console.log(`${ids.length} thumbnails`);
     } else {
@@ -77,8 +76,9 @@ try {
         for (const at of rest.map(Number)) {
             await page.evaluate((v) => window.__flight.jump(v), at);
             await new Promise((ok) => setTimeout(ok, 1300));
+            if (flags.includes('--photo')) { await page.evaluate(() => window.__flight.show(true)); await new Promise((ok) => setTimeout(ok, 1500)); }
             const fps = await page.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => (++n < 20 ? requestAnimationFrame(f) : ok(Math.round(20000 / (performance.now() - t)))); requestAnimationFrame(f); }));
-            await page.screenshot({ path: out || `shots/${tall ? 'tall-' : ''}${String(at).padStart(5, '0')}.jpg`, type: 'jpeg', quality: out ? 86 : 80 });
+            await page.screenshot({ path: out || `shots/${flag('pre') ?? ''}${tall ? 'tall-' : ''}${String(at).padStart(5, '0')}.jpg`, type: 'jpeg', quality: out ? 86 : 80 });
             console.log(`stop ${at}: ${fps} fps, ratio ${await page.evaluate(() => window.__flight.flight.ratio.toFixed(2))}`);
         }
     }

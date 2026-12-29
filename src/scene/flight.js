@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Sculpture } from './sculpture.js';
+import { Lines } from './lines.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -94,7 +95,8 @@ const UMBER = new THREE.Color('#b08a5a');
 
 export class Flight {
     /** `stops` are all places of the flight: the opening, the stations, the end. */
-    constructor(canvas, stops, base) {
+    constructor(canvas, stops, base, look = 'solid') {
+        this.look = look;
         this.stops = stops;
         this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
         this.renderer.setClearColor(0x050507, 1);
@@ -120,7 +122,7 @@ export class Flight {
         this.back.frustumCulled = false; this.back.renderOrder = -10;
         this.scene.add(this.back);
 
-        this.sculpture = new Sculpture(base);
+        this.sculpture = look === 'lines' ? new Lines(base) : new Sculpture(base);
         this.scene.add(this.sculpture.mesh);
         this.addDust();
         this.addBubbles(base);
@@ -189,6 +191,8 @@ void main() {
         this.back.material.uniforms.uAspect.value = w / h;
         this.dust.material.uniforms.uScale.value = h * this.ratio * 1.8;
         this.sculpture.material.uniforms.uPixel.value = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (h * this.ratio);
+        this.sculpture.material.uniforms.uRes?.value.set(w * this.ratio * 0.5, h * this.ratio * 0.5);
+        if (this.sculpture.material.uniforms.uWidth) this.sculpture.material.uniforms.uWidth.value = Math.max(3.5, 4.5 * this.ratio * Math.min(1.4, h / 800));
     }
 
     /** Where the object of a stop stands: beside the text on wide screens, above it on tall ones. */

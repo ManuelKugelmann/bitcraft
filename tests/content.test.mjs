@@ -6,6 +6,7 @@ import { stations, history, education, skills, person } from '../content/cv.js';
 import { sculptures } from '../tools/sculptures.mjs';
 import { VIEWS } from '../src/scene/views.js';
 import { N, HALO } from '../src/scene/volume-format.js';
+import { COUNT, BYTES } from '../src/scene/lines-format.js';
 import { body } from '../src/page.js';
 
 test('every station has its text, sculpture, thumbnail and pictures', () => {
@@ -18,6 +19,16 @@ test('every station has its text, sculpture, thumbnail and pictures', () => {
         assert.ok(existsSync(`public/thumbs/${s.id}.webp`), `${s.id}: thumbnail`);
         if (s.image) assert.ok(existsSync(`public/img/${s.image.src}`) && s.image.alt, `${s.id}: image`);
         for (const l of s.links ?? []) assert.match(l.href, /^https:\/\//);
+    }
+});
+
+test('every sculpture has its figure of light lines', () => {
+    for (const id of Object.keys(sculptures)) {
+        const raw = gunzipSync(readFileSync(`public/lines/${id}.lin`));
+        assert.equal(raw.length, COUNT * BYTES, id);
+        let lit = 0;
+        for (let i = 0; i < COUNT; i++) if (raw[i * BYTES + 15] > 0) lit++;
+        assert.ok(lit > COUNT * 0.5, `${id}: ${lit} lines`);
     }
 });
 

@@ -48,7 +48,7 @@ try {
         console.log('plain page and CV written');
     } else {
     const t0 = Date.now();
-    await page.goto(`${url}?fly`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${url}?fly${flag('look') || what === 'thumbs' ? `&look=${flag('look') ?? 'solid'}` : ''}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: soft ? 110000 : 45000 });
     console.log(`ready after ${Date.now() - t0} ms on ${await page.evaluate(() => { const g = window.__flight.flight.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; })}`);
     if (what === 'thumbs') {

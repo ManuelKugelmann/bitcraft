@@ -41,7 +41,7 @@ async function start() {
     ]);
     const opening = { id: 'bits', accent: '#ffb45a' };
     const stops = [opening, ...stations, { ...opening }].map((s) => ({ ...s, ...VIEWS[s.id] }));
-    const flight = new Flight($('#scene'), stops, base);
+    const flight = new Flight($('#scene'), stops, base, query.get('look') === 'solid' ? 'solid' : 'lines');
     if (!asked) flight.onSlow = () => { sessionStorage.setItem('slow', '1'); location.reload(); };
     const sections = [$('#top'), ...document.querySelectorAll('.station'), $('#cv')];
     const panels = [$('.intro'), ...document.querySelectorAll('.panel')], rail = [...document.querySelectorAll('.rail a')];

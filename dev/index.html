@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel Kugelmann, graphics and simulation engineer</title>
+<meta name="description" content="CV and portfolio of Manuel Kugelmann, Bitcraft IT Consulting: real-time graphics, simulation, Unity, C++ and C#.">
+<meta name="theme-color" content="#050507">
+<meta property="og:title" content="Manuel Kugelmann, graphics and simulation engineer">
+<meta property="og:description" content="A flight through 35 years of projects, from a Logo turtle to real-time path tracing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Cg fill='%23d9a441'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' fill='%23ff8a3c'/%3E%3C/g%3E%3C/svg%3E">
+  <script type="module" crossorigin src="/bitcraft/dev/assets/index-D_ASTsBH.js"></script>
+  <link rel="stylesheet" crossorigin href="/bitcraft/dev/assets/index-hn3e_-Xy.css">
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="mark" href="#top">Manuel Kugelmann</a>
+  <nav><a href="#cornell">Projects</a><a href="#cv">CV</a><button id="mode" type="button" hidden>Flat view</button></nav>
+</header>
+<nav class="rail" aria-label="Projects by year"><a href="#cornell" style="--accent:#ff8a3c"><i></i><span>2026 VisCache</span></a><a href="#egg" style="--accent:#5fe08a"><i></i><span>2026 Drago-Go</span></a><a href="#puffer" style="--accent:#38d6ff"><i></i><span>2026 Super Lompi Land</span></a><a href="#robot" style="--accent:#b388ff"><i></i><span>2025 BitBot and MinMCPSharp</span></a><a href="#vending" style="--accent:#ff4f7b"><i></i><span>2020 Vending, payment and fleet management</span></a><a href="#wheel" style="--accent:#4f8dff"><i></i><span>2017 Automotive simulation plugins</span></a><a href="#vr" style="--accent:#29e6c8"><i></i><span>2016 Flux VR</span></a><a href="#book" style="--accent:#ffb02e"><i></i><span>2013 tigerbooks and TigerCreate</span></a><a href="#softbox" style="--accent:#ffe2a8"><i></i><span>2011 set.a.light 3D</span></a><a href="#ship" style="--accent:#ff6a3d"><i></i><span>2009 Persistent real-time MMOs</span></a><a href="#walker" style="--accent:#d7ff4f"><i></i><span>2007 Generative pedestrian models</span></a><a href="#parking" style="--accent:#ff3d3d"><i></i><span>2001 Sensors for automatic parking</span></a><a href="#probe" style="--accent:#6fb7ff"><i></i><span>1998 A probe steered by a neural net</span></a><a href="#crt" style="--accent:#c9803a"><i></i><span>1996 Quake, then and now</span></a><a href="#turtle" style="--accent:#7dff6a"><i></i><span>1991 Forward 100, right 90</span></a></nav>
+<main>
+  <section class="opening" id="top">
+    <div class="intro">
+      <h1>Manuel<br>Kugelmann</h1>
+      <p class="claim">Real-time graphics, simulation and the software around them.</p>
+      <p class="who">Senior software engineer, Bitcraft IT Consulting<br>Munich area, Germany</p>
+      <p class="dive"><a href="#cornell">Scroll to fly through the projects</a></p>
+    </div>
+  </section>
+  <div class="flight">
+<section class="station left" id="cornell" style="--accent:#ff8a3c" data-stop="1">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/cornell.webp" alt="Cornell box" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2026</span> Own research</p>
+    <h2 class="lod" style="--at:.05">VisCache</h2>
+    <p class="lead lod" style="--at:.3">Fewer shadow rays for real-time path tracing, without bias.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">A multi-level hash cache predicts visibility; a correction ray is traced only where the prediction is uncertain.</li><li class="lod" style="--at:0.55">Builds on my 2006 work on prediction with correction at Ulm University.</li><li class="lod" style="--at:0.64">In my static-scene tests it saves 3 to 94 % of the shadow rays at matched quality. Paper draft in progress.</li></ul>
+    <figure class="lod" style="--at:.62"><img src="/bitcraft/dev/img/viscache.webp" alt="Sponza atrium: render, traced rays, cache maturity and variance side by side" loading="lazy"></figure>
+    <p class="tags lod" style="--at:.74"><span>C++</span><span>Slang</span><span>Falcor</span><span>Path tracing</span><span>ReSTIR</span></p>
+    <p class="links lod" style="--at:.8"><a href="https://github.com/ManuelKugelmann/VisCache" rel="noopener">Code and results</a></p>
+  </article>
+</section>
+<section class="station right" id="egg" style="--accent:#5fe08a" data-stop="2">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/egg.webp" alt="Dragon egg" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2026</span> Own project</p>
+    <h2 class="lod" style="--at:.05">Drago-Go</h2>
+    <p class="lead lod" style="--at:.3">A learning game that puts dragons on the map outside your door.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Children walk, meet dragons on a real map and win them over by solving school exercises.</li><li class="lod" style="--at:0.55">Runs in the browser and installs as an app on Android.</li><li class="lod" style="--at:0.64">3D map with terrain relief and buildings from open geodata.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>three.js</span><span>JavaScript</span><span>PWA</span><span>Vector tiles</span></p>
+    <p class="links lod" style="--at:.8"><a href="https://manuelkugelmann.github.io/Drago-Go/" rel="noopener">Play</a><a href="https://github.com/ManuelKugelmann/Drago-Go" rel="noopener">Code</a></p>
+  </article>
+</section>
+<section class="station left" id="puffer" style="--accent:#38d6ff" data-stop="3">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/puffer.webp" alt="Pufferfish" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2026</span> Own project</p>
+    <h2 class="lod" style="--at:.05">Super Lompi Land</h2>
+    <p class="lead lod" style="--at:.3">An underwater platformer about a small pufferfish and its friends.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Biomes from the shallow lagoon to the deep trench, with a flock of rescued friends that swims as boids.</li><li class="lod" style="--at:0.55">Music layers grow with the animals and plants nearby.</li><li class="lod" style="--at:0.64">Split screen for two, and a multiplayer preview.</li></ul>
+    <figure class="lod" style="--at:.62"><img src="/bitcraft/dev/img/lompi.webp" alt="A pufferfish and a sea turtle swimming over a coral reef in Super Lompi Land" loading="lazy"></figure>
+    <p class="tags lod" style="--at:.74"><span>Phaser</span><span>Matter.js</span><span>JavaScript</span><span>PWA</span></p>
+    <p class="links lod" style="--at:.8"><a href="https://manuelkugelmann.github.io/SuperLompiLand/" rel="noopener">Play</a><a href="https://github.com/ManuelKugelmann/SuperLompiLand" rel="noopener">Code</a></p>
+  </article>
+</section>
+<section class="station right" id="robot" style="--accent:#b388ff" data-stop="4">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/robot.webp" alt="Robot head" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2025 – 2026</span> Open source</p>
+    <h2 class="lod" style="--at:.05">BitBot and MinMCPSharp</h2>
+    <p class="lead lod" style="--at:.3">Tools that let AI agents work freely without wrecking the machine.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">BitBot runs coding assistants in isolated dev containers and keeps critical files out of their reach.</li><li class="lod" style="--at:0.55">MinMCPSharp is a small Model Context Protocol server and client for .NET and Unity, over HTTP and stdio.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>C#</span><span>.NET</span><span>Unity</span><span>MCP</span><span>Dev containers</span><span>Shell</span></p>
+    <p class="links lod" style="--at:.8"><a href="https://github.com/ManuelKugelmann/BitBot" rel="noopener">BitBot</a><a href="https://github.com/ManuelKugelmann/MinMCPSharp" rel="noopener">MinMCPSharp</a></p>
+  </article>
+</section>
+<section class="station left" id="vending" style="--accent:#ff4f7b" data-stop="5">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/vending.webp" alt="Vending machine" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2020 – 2023</span> iovent GmbH</p>
+    <h2 class="lod" style="--at:.05">Vending, payment and fleet management</h2>
+    <p class="lead lod" style="--at:.3">One system from the coin slot to the fleet dashboard.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Software on the machine: embedded Linux and the hardware interface.</li><li class="lod" style="--at:0.55">Payment, back end and web front end for running a whole fleet.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>C#</span><span>ASP.NET Core</span><span>MongoDB</span><span>Angular</span><span>Embedded Linux</span></p>
+    
+  </article>
+</section>
+<section class="station right" id="wheel" style="--accent:#4f8dff" data-stop="6">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/wheel.webp" alt="Steering wheel" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2017 – 2020</span> Usaneers GmbH, for BMW and VW</p>
+    <h2 class="lod" style="--at:.05">Automotive simulation plugins</h2>
+    <p class="lead lod" style="--at:.3">Connecting game engines to the networks and displays of real cars.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Open Simulation Interface for Unity and Unreal Engine 4, with protobuf and ZeroMQ.</li><li class="lod" style="--at:0.55">Native Unity plugin for the Ramses renderer, with OpenGL and DirectX interop.</li><li class="lod" style="--at:0.64">SOME/IP plugin, packet sniffer and dissector for in-car network traffic.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>C++</span><span>C#</span><span>Unity</span><span>Unreal Engine</span><span>protobuf</span><span>SOME/IP</span><span>OpenGL</span><span>DirectX</span></p>
+    
+  </article>
+</section>
+<section class="station left" id="vr" style="--accent:#29e6c8" data-stop="7">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/vr.webp" alt="VR headset" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2016 – 2017</span> Usaneers GmbH</p>
+    <h2 class="lod" style="--at:.05">Flux VR</h2>
+    <p class="lead lod" style="--at:.3">A car interior in VR that you operate with your own hands.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Unity VR setup with Leap Motion hand tracking, calibration and inverse kinematics.</li><li class="lod" style="--at:0.55">Virtual mirrors and working touch screens, tuned for VR frame rates.</li><li class="lod" style="--at:0.64">Usability tests of the whole setup.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>Unity</span><span>C#</span><span>VR</span><span>Leap Motion</span><span>Inverse kinematics</span></p>
+    
+  </article>
+</section>
+<section class="station right" id="book" style="--accent:#ffb02e" data-stop="8">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/book.webp" alt="Pop-up book" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2013 – 2016</span> Tiger Media GmbH</p>
+    <h2 class="lod" style="--at:.05">tigerbooks and TigerCreate</h2>
+    <p class="lead lod" style="--at:.3">Interactive children’s books, and the editor that makes them.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Turned a Flash and Unity code base into one consistent framework with back-end binding.</li><li class="lod" style="--at:0.55">Augmented reality content and a native EPUB 3 reader.</li><li class="lod" style="--at:0.64">Build pipeline that produces custom iOS and Android apps straight from the editor.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>Unity</span><span>C#</span><span>Python</span><span>iOS</span><span>Android</span><span>EPUB 3</span><span>CI</span></p>
+    
+  </article>
+</section>
+<section class="station left" id="softbox" style="--accent:#ffe2a8" data-stop="9">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/softbox.webp" alt="Studio softbox" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2011 – 2013</span> elixxier Software GmbH</p>
+    <h2 class="lod" style="--at:.05">set.a.light 3D</h2>
+    <p class="lead lod" style="--at:.3">A photo studio you can light before you book it.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Custom physically based rendering, built into Unity’s render pipeline.</li><li class="lod" style="--at:0.55">A photometric method for measuring large light sources, so virtual softboxes match real ones.</li><li class="lod" style="--at:0.64">Scene editor, content tools, licensing, installer and updater.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>Unity</span><span>C#</span><span>PBR</span><span>Photometry</span><span>Windows</span><span>macOS</span></p>
+    
+  </article>
+</section>
+<section class="station right" id="ship" style="--accent:#ff6a3d" data-stop="10">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/ship.webp" alt="Star fighter" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2009 – 2011</span> Chimera Entertainment GmbH</p>
+    <h2 class="lod" style="--at:.05">Persistent real-time MMOs</h2>
+    <p class="lead lod" style="--at:.3">Europe in Flames, Skylancer and Mission Genesis, on one shared framework.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">ChBgLib, an MMO framework for more than 1,000 concurrent players: RPC, persistence, entity graph, code generation.</li><li class="lod" style="--at:0.55">Client and network architecture, physics, AI and latency hiding.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>C#</span><span>Unity</span><span>Silverlight</span><span>Networking</span><span>AI</span></p>
+    
+  </article>
+</section>
+<section class="station left" id="walker" style="--accent:#d7ff4f" data-stop="11">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/walker.webp" alt="Pedestrian" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2007</span> Diploma thesis</p>
+    <h2 class="lod" style="--at:.05">Generative pedestrian models</h2>
+    <p class="lead lod" style="--at:.3">Teaching a machine what people on the street look like.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Generative shape and texture models for matching and synthesising pedestrians.</li><li class="lod" style="--at:0.55">Dimensionality reduction, machine learning and a tool chain for experiments on a Linux cluster.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>Machine learning</span><span>Computer vision</span><span>Generative models</span></p>
+    
+  </article>
+</section>
+<section class="station right" id="parking" style="--accent:#ff3d3d" data-stop="12">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/parking.webp" alt="Car park tower" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>2001 – 2024</span> PALIS and Parking Technologies GmbH</p>
+    <h2 class="lod" style="--at:.05">Sensors for automatic parking</h2>
+    <p class="lead lod" style="--at:.3">Measuring and positioning inside car parks that park the car for you.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Linux-based measuring and positioning system for automatic car parks.</li><li class="lod" style="--at:0.55">Sensor preprocessing and administration tools.</li><li class="lod" style="--at:0.64">Extended and kept current over more than two decades.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>C++</span><span>Qt</span><span>Linux</span><span>Sensors</span><span>Industrial automation</span></p>
+    
+  </article>
+</section>
+<section class="station left" id="probe" style="--accent:#6fb7ff" data-stop="13">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/probe.webp" alt="Space probe" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>1998 – 2000</span> Jugend forscht</p>
+    <h2 class="lod" style="--at:.05">A probe steered by a neural net</h2>
+    <p class="lead lod" style="--at:.3">A semi-autonomous probe, simulated inside the Quake engine.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Physics and sensor simulation, path planning and a neural network at the controls.</li><li class="lod" style="--at:0.55">Entry for Germany’s youth science competition, built as a team of three.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>QuakeC</span><span>Neural networks</span><span>Simulation</span></p>
+    
+  </article>
+</section>
+<section class="station right" id="crt" style="--accent:#c9803a" data-stop="14">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/crt.webp" alt="CRT monitor" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>1996 – 1998, 2025</span> Own projects</p>
+    <h2 class="lod" style="--at:.05">Quake, then and now</h2>
+    <p class="lead lod" style="--at:.3">It started with multiplayer mods and never quite stopped.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">CFRAG and DMF: multiplayer mods with their own effects, skins, maps and game code.</li><li class="lod" style="--at:0.55">PluQ: an experiment that splits the Quake engine into a back end and a separate front end.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>QuakeC</span><span>C</span><span>Level design</span><span>IPC</span></p>
+    <p class="links lod" style="--at:.8"><a href="https://github.com/ManuelKugelmann/PluQ" rel="noopener">PluQ</a></p>
+  </article>
+</section>
+<section class="station left" id="turtle" style="--accent:#7dff6a" data-stop="15">
+  <article class="panel">
+    <img class="thumb" src="/bitcraft/dev/thumbs/turtle.webp" alt="Logo turtle" width="512" height="512" loading="lazy">
+    <p class="meta lod" style="--at:.12"><span>1991</span> Where it began</p>
+    <h2 class="lod" style="--at:.05">Forward 100, right 90</h2>
+    <p class="lead lod" style="--at:.3">Small games and animations in Logo, BASIC and Pascal.</p>
+    <ul class="points"><li class="lod" style="--at:0.46">Procedural graphics and pixel art, years before I knew the words for them.</li></ul>
+    
+    <p class="tags lod" style="--at:.74"><span>Logo</span><span>BASIC</span><span>Pascal</span></p>
+    
+  </article>
+</section></div>
+  <section class="cv" id="cv">
+    <div class="sheet">
+      <header><h2>Manuel Kugelmann</h2><p>Senior software engineer, Bitcraft IT Consulting, Munich area, Germany</p>
+        <p class="intro-text">Freelance engineer since 2011, with more than 20 years of experience, mostly in C++, C# and Unity. I build renderers, simulators, native plugins, industrial measurement systems and complete products from the hardware interface to the user interface.</p>
+        <p class="links"><a href="https://www.linkedin.com/in/mkugelmann" rel="noopener">LinkedIn</a><a href="https://www.xing.com/profile/Manuel_Kugelmann" rel="noopener">Xing</a><a href="https://github.com/ManuelKugelmann" rel="noopener">GitHub</a><a href="https://bitcraft.org/" rel="noopener">bitcraft.org</a><button id="print" type="button" hidden>Print or save as PDF</button></p></header>
+      <h3>Skills</h3><dl class="skills"><div><dt>Languages</dt><dd>C++, C, C#, Python, TypeScript, JavaScript, SQL, HLSL, Cg</dd></div><div><dt>Graphics and simulation</dt><dd>Unity, Unreal Engine, OpenGL, DirectX, light transport, PBR, VR and AR</dd></div><div><dt>Applications</dt><dd>.NET, ASP.NET Core, WPF, Qt, Angular, MongoDB</dd></div><div><dt>Machine learning</dt><dd>TensorFlow, computer vision, ONNX Runtime, AI agents and MCP</dd></div><div><dt>Platforms</dt><dd>Windows, Linux, macOS, Android, iOS, embedded Linux</dd></div><div><dt>Spoken</dt><dd>German (native), English (fluent), French, Italian and Spanish (basic)</dd></div></dl>
+      <h3>Projects and clients</h3><ol class="rows"><li><time>2025 – now</time><div><strong>Open-source and research projects</strong><span>Own work</span><em>VisCache, BitBot, MinMCPSharp, SoftPalette, browser games</em></div></li><li><time>11/2023 – 02/2024</time><div><strong>Sensor preprocessing system, extension</strong><span>PALIS Projects &amp; Engineering</span><em>C++, Qt, Linux</em></div></li><li><time>07/2020 – 09/2023</time><div><strong>Vending machine, payment and fleet management software</strong><span>iovent GmbH</span><em>C#, ASP.NET Core, MongoDB, Angular, embedded Linux</em></div></li><li><time>03/2020 – 05/2020</time><div><strong>Packet sniffer and SOME/IP dissector</strong><span>Usaneers GmbH</span><em>Network analysis</em></div></li><li><time>02/2020 – 05/2020</time><div><strong>Bluetooth LE hardware control app, technical consulting</strong><span>NEXT Munich</span><em>Mobile, Bluetooth LE</em></div></li><li><time>10/2019 – 04/2020</time><div><strong>SOME/IP native plugin for Unity</strong><span>Usaneers GmbH</span><em>C++, C#</em></div></li><li><time>11/2018 – 03/2020</time><div><strong>Ramses renderer native plugin for Unity</strong><span>Usaneers GmbH</span><em>C++, OpenGL, DirectX</em></div></li><li><time>04/2019 – 01/2020</time><div><strong>Open Simulation Interface plugins for Unity and Unreal Engine 4</strong><span>Usaneers GmbH</span><em>C#, C++, protobuf, ZeroMQ</em></div></li><li><time>11/2017 – 02/2018</time><div><strong>OBJ loader, motion capture and multichannel audio plugins for Unity</strong><span>Usaneers GmbH</span><em>C#, C++</em></div></li><li><time>02/2017 – 03/2017</time><div><strong>VR showroom with planar reflections</strong><span>Augmented Minds GbR</span><em>Unity, VR</em></div></li><li><time>10/2016 – 10/2017</time><div><strong>Flux VR, automotive VR setup</strong><span>Usaneers GmbH</span><em>Unity, Leap Motion</em></div></li><li><time>07/2016 – 05/2017</time><div><strong>Virtual screen plugin for Unreal Engine 4</strong><span>Usaneers GmbH</span><em>C++, DirectShow, VR</em></div></li><li><time>03/2015 – 11/2015</time><div><strong>Das Tal (MMO): wind effects and custom shadow mapping</strong><span>The Fairytale Distillery</span><em>Shaders, real-time rendering</em></div></li><li><time>11/2013 – 01/2016</time><div><strong>tigerbooks and TigerCreate media platform</strong><span>Tiger Media GmbH</span><em>Unity, C#, Python, iOS, Android</em></div></li><li><time>10/2013 – 11/2013</time><div><strong>Instrument cluster prototype</strong><span>Usaneers GmbH</span><em>Unity, data binding</em></div></li><li><time>09/2013 – 10/2013</time><div><strong>Children’s apps, among them Der kleine Drache Kokosnuss, Yakari and Lesestart</strong><span>NEXT Munich</span><em>Unity, mobile</em></div></li><li><time>05/2013 – 05/2015</time><div><strong>Sensor preprocessing system, extension</strong><span>PALIS Projects &amp; Engineering</span><em>C++, Qt, Linux</em></div></li><li><time>12/2011 – 07/2013</time><div><strong>set.a.light 3D, photo studio simulation</strong><span>elixxier Software GmbH</span><em>Unity, C#, physically based rendering</em></div></li><li><time>06/2009 – 09/2011</time><div><strong>Real-time MMOs and the ChBgLib framework</strong><span>Chimera Entertainment GmbH</span><em>C#, Unity, Silverlight, networking</em></div></li><li><time>06/2001 – 07/2009</time><div><strong>Sensor preprocessing system</strong><span>Parking Technologies GmbH</span><em>C++, Linux</em></div></li></ol>
+      <h3>Education and early work</h3><ol class="rows"><li><time>2001 – 2007</time><div><strong>Diplom in computer science (media informatics)</strong><span>Ulm University</span></div></li><li><time>02/2007 – 09/2007</time><div><strong>Diploma thesis: Generative Pedestrian Shape-Texture Models for Matching and Synthesis</strong></div></li><li><time>04/2006 – 07/2006</time><div><strong>Teaching assistant: Simulation Algorithms for Animation and Visual Effects</strong><span>Ulm University</span></div></li><li><time>11/2005 – 12/2006</time><div><strong>Student research: Efficient Adaptive Global Illumination Algorithms</strong><span>Ulm University</span></div></li><li><time>01/2005 – 10/2005</time><div><strong>Animal Race, 3D racing game: project lead and architect, team of 15</strong></div></li><li><time>10/2003 – 05/2004</time><div><strong>High Speed Ray Tracer, a two-person student project</strong></div></li></ol>
+      <footer><a href="https://bitcraft.org/imprint/">Imprint</a><span id="build"></span></footer>
+    </div>
+  </section>
+</main>
+</body>
+</html>

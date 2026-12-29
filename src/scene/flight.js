@@ -89,6 +89,9 @@ const yearTexture = (y) => textTexture((g, w, h) => {
     g.lineWidth = 3; g.strokeStyle = '#e8c98a'; g.strokeText(y, w / 2, h / 2 + 12);
 }, 1024, 400);
 
+// The backdrop stays a warm dark; the colour of a station only shades it.
+const UMBER = new THREE.Color('#b08a5a');
+
 export class Flight {
     /** `stops` are all places of the flight: the opening, the stations, the end. */
     constructor(canvas, stops, base) {
@@ -103,6 +106,8 @@ export class Flight {
         this.pointer = new THREE.Vector2(); this.look = new THREE.Vector2();
         this.tint = new THREE.Color(stops[0].accent);
         this.hover = -1;
+        /** Project markers in the distance; off: the reel shows one object at a time. */
+        this.markers = false;
         // Dragging turns the object; it runs on and comes back by itself.
         this.spin = 0; this.spinV = 0; this.dragging = false;
         /** The text that is on show, as window rectangles `lines` with a strength k; bubbles fade where they would cover it. */
@@ -251,7 +256,7 @@ void main() {
         });
 
         const bg = this.back.material.uniforms;
-        bg.uTime.value = time; bg.uTravel.value = P; bg.uTint.value = this.tint.clone().multiplyScalar(dim);
+        bg.uTime.value = time; bg.uTravel.value = P; bg.uTint.value = this.tint.clone().lerp(UMBER, 0.62).multiplyScalar(dim);
         const c = mesh.position.clone().project(this.camera); bg.uCenter.value.set((c.x * this.camera.aspect) / 2, c.y / 2);
         this.dust.material.uniforms.uTime.value = time; this.dust.material.uniforms.uTravel.value = P;
         this.renderer.render(this.scene, this.camera);
@@ -260,7 +265,7 @@ void main() {
 
     placeBubble(b, rel, time, dt, dim) {
         const { ball, label, i } = b, u = ball.material.uniforms;
-        ball.visible = label.visible = rel > 0.04 && rel < 9 && dim > 0.3;
+        ball.visible = label.visible = this.markers && rel > 0.04 && rel < 9 && dim > 0.3;
         b.screen.r = 0;
         if (!ball.visible) return;
         // Four places around the object, so that neighbours never meet. From there each bubble closes in on the spot

@@ -41,7 +41,7 @@ export const stations = [
         tags: ['C++', 'Slang', 'Falcor', 'Path tracing', 'ReSTIR'],
         links: [{ label: 'Code and results', href: `${GH}/VisCache` }],
         image: { src: 'viscache.webp', alt: 'Sponza atrium: render, traced rays, cache maturity and variance side by side' },
-        accent: '#ff8a3c'
+        accent: '#e89a55'
     },
     {
         id: 'egg',
@@ -62,7 +62,7 @@ export const stations = [
             { label: 'Code', href: `${GH}/Drago-Go` }
         ],
         image: { src: 'drago.webp', alt: 'Title screen of Drago-Go: a small dragon on a snowy hill above a village' },
-        accent: '#5fe08a'
+        accent: '#8fbf9f'
     },
     {
         id: 'puffer',
@@ -83,7 +83,7 @@ export const stations = [
             { label: 'Code', href: `${GH}/SuperLompiLand` }
         ],
         image: { src: 'lompi.webp', alt: 'A pufferfish and a sea turtle swimming over a coral reef in Super Lompi Land' },
-        accent: '#38d6ff'
+        accent: '#8fc3d9'
     },
     {
         id: 'palette',
@@ -104,7 +104,7 @@ export const stations = [
             { label: 'Code', href: `${GH}/SoftPalette` }
         ],
         image: { src: 'softpalette.webp', alt: 'SoftPalette: palette presets on the left, a hue test image before and after grading, and the lookup table controls' },
-        accent: '#ff6ad5'
+        accent: '#e3b3a0'
     },
     {
         id: 'robot',
@@ -124,7 +124,7 @@ export const stations = [
             { label: 'BitBot', href: `${GH}/BitBot` },
             { label: 'MinMCPSharp', href: `${GH}/MinMCPSharp` }
         ],
-        accent: '#b388ff'
+        accent: '#c2c7ee'
     },
     {
         id: 'vending',
@@ -140,7 +140,7 @@ export const stations = [
             'Payment, back end and web front end for running a whole fleet.'
         ],
         tags: ['C#', 'ASP.NET Core', 'MongoDB', 'Angular', 'Embedded Linux'],
-        accent: '#ff4f7b'
+        accent: '#ee8b6b'
     },
     {
         id: 'wheel',
@@ -157,7 +157,7 @@ export const stations = [
             'SOME/IP plugin, packet sniffer and dissector for in-car network traffic.'
         ],
         tags: ['C++', 'C#', 'Unity', 'Unreal Engine', 'protobuf', 'SOME/IP', 'OpenGL', 'DirectX'],
-        accent: '#4f8dff'
+        accent: '#9db4d6'
     },
     {
         id: 'vr',
@@ -173,7 +173,7 @@ export const stations = [
             'Usability tests of the whole setup.'
         ],
         tags: ['Unity', 'C#', 'VR', 'Leap Motion', 'Inverse kinematics'],
-        accent: '#29e6c8'
+        accent: '#8ecfc4'
     },
     {
         id: 'book',
@@ -190,7 +190,7 @@ export const stations = [
             'Build pipeline that produces custom iOS and Android apps straight from the editor.'
         ],
         tags: ['Unity', 'C#', 'Python', 'iOS', 'Android', 'EPUB 3', 'CI'],
-        accent: '#ffb02e'
+        accent: '#f0b450'
     },
     {
         id: 'softbox',
@@ -206,7 +206,7 @@ export const stations = [
             'Scene editor, content tools, licensing, installer and updater.'
         ],
         tags: ['Unity', 'C#', 'PBR', 'Photometry', 'Windows', 'macOS'],
-        accent: '#ffe2a8'
+        accent: '#ffe6b8'
     },
     {
         id: 'ship',
@@ -222,7 +222,7 @@ export const stations = [
             'Client and network architecture, physics, AI and latency hiding.'
         ],
         tags: ['C#', 'Unity', 'Silverlight', 'Networking', 'AI'],
-        accent: '#ff6a3d'
+        accent: '#f07f4f'
     },
     {
         id: 'walker',
@@ -238,7 +238,7 @@ export const stations = [
             'Dimensionality reduction, machine learning and a tool chain for experiments on a Linux cluster.'
         ],
         tags: ['Machine learning', 'Computer vision', 'Generative models'],
-        accent: '#d7ff4f'
+        accent: '#d9cf7a'
     },
     {
         id: 'parking',
@@ -255,7 +255,7 @@ export const stations = [
             'Extended and kept current over more than two decades.'
         ],
         tags: ['C++', 'Qt', 'Linux', 'Sensors', 'Industrial automation'],
-        accent: '#ff3d3d'
+        accent: '#e8604a'
     },
     {
         id: 'probe',
@@ -271,7 +271,7 @@ export const stations = [
             'Entry for Germany’s youth science competition, built as a team of three.'
         ],
         tags: ['QuakeC', 'Neural networks', 'Simulation'],
-        accent: '#6fb7ff'
+        accent: '#9fbfe8'
     },
     {
         id: 'crt',
@@ -288,7 +288,7 @@ export const stations = [
         ],
         tags: ['QuakeC', 'C', 'Level design', 'IPC'],
         links: [{ label: 'PluQ', href: `${GH}/PluQ` }],
-        accent: '#c9803a'
+        accent: '#d9a05a'
     },
     {
         id: 'turtle',
@@ -301,7 +301,7 @@ export const stations = [
         lead: 'Small games and animations in Logo, BASIC and Pascal.',
         points: ['Procedural graphics and pixel art, years before I knew the words for them.'],
         tags: ['Logo', 'BASIC', 'Pascal'],
-        accent: '#7dff6a'
+        accent: '#a9d99a'
     }
 ];
 

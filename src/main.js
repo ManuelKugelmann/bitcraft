@@ -46,7 +46,11 @@ async function start() {
     const sections = [$('#top'), ...document.querySelectorAll('.station'), $('#cv')];
     const panels = [$('.intro'), ...document.querySelectorAll('.panel')], rail = [...document.querySelectorAll('.rail a')];
     let tops = [];
-    const measure = () => { flight.resize(); tops = sections.map((s) => s.getBoundingClientRect().top + scrollY); };
+    const measure = () => {
+        flight.resize(); tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
+        // How much of the height each text leaves free above itself; on a tall screen the object lives there.
+        flight.free = panels.map((el) => (el ? clamp((innerHeight - el.offsetHeight) / innerHeight, 0.2, 0.7) : 0.45));
+    };
     measure();
     addEventListener('resize', measure);
     if (target.length > 1) document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'instant' });

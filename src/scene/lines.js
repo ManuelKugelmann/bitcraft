@@ -55,7 +55,7 @@ uniform vec3 uGlowA, uGlowB; uniform float uMorph;
 varying float vSide, vLight, vHot, vWidth;
 void main() {
     float x = vSide * vWidth;
-    float core = exp(-x * x / 0.5), halo = exp(-x * x / (vWidth * vWidth * 0.16));
+    float k = vWidth / 3.5, core = exp(-x * x / (0.5 * k * k)), halo = exp(-x * x / (vWidth * vWidth * 0.16));
     vec3 tint = mix(uGlowA, uGlowB, smoothstep(0.35, 0.65, uMorph));
     vec3 c = mix(mix(vec3(1.0, 0.86, 0.62), tint, 0.3), vec3(1.0, 0.97, 0.9), clamp(vHot, 0.0, 1.0)) * core + tint * halo * 0.16;
     gl_FragColor = vec4(c * vLight * 0.5, 1.0);

@@ -198,7 +198,11 @@ void main() {
     /** Where the object of a stop stands: beside the text on wide screens, above it on tall ones. */
     place(i) {
         const n = this.stops.length - 1;
-        if (!this.wide) return [0, i === 0 ? 0.55 : 0.92, i === 0 || i === n ? 0.95 : 0.82];
+        if (!this.wide) {
+            // Between the bar at the top and the text: centred there, and no larger than the room.
+            const H = FOCUS * Math.tan((this.camera.fov * Math.PI) / 360), top = 0.09, free = Math.max(this.free?.[i] ?? 0.45, top + 0.12);
+            return [0, H * (1 - (top + free)), Math.min(0.95, (free - top) * H * 0.98)];
+        }
         const reach = Math.min(1.3, this.camera.aspect * 0.72);
         if (i === 0) return [reach * 0.92, 0.05, 0.92];
         if (i === n) return [reach * 0.9, 0, 0.9];
@@ -235,7 +239,7 @@ void main() {
         const mesh = this.sculpture.mesh, swell = Math.sin(Math.PI * morph);
         mesh.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(time * 0.6) * 0.02, -FOCUS + swell * 0.35);
         // On a tall screen the object shares the height with the text, so nothing grows past its box there.
-        const size = (s) => (this.wide ? s.size ?? 1 : Math.min(s.size ?? 1, 0.9));
+        const size = (s) => (this.wide ? s.size ?? 1 : Math.min(s.size ?? 1, 1));
         mesh.scale.setScalar(mix(from[2] * size(A), to[2] * size(B), e) * (1 + swell * 0.06));
         const ya = A.turn ?? -0.45, yb = (B.turn ?? -0.45) + Math.PI * 2;
         mesh.rotation.set(0.2 - this.look.y * 0.22 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e, mix(ya, yb, e) + Math.sin(time * 0.35) * 0.3 + this.look.x * 0.4 + this.spin, 0);
@@ -246,6 +250,8 @@ void main() {
         mesh.visible = this.sculpture.show(A.id, B.id, morph, A.accent, B.accent);
         this.shown = mix(this.shown ?? 0, mesh.visible ? 1 : 0, 1 - Math.exp(-dt * 3));
         u.uFade.value = this.shown; u.uBright.value = dim;
+        // Lines keep their weight against the figure, whatever the screen and its pixel density.
+        if (u.uWidth) u.uWidth.value = clamp(((window.innerHeight * this.ratio) / 2 / (FOCUS * Math.tan((this.camera.fov * Math.PI) / 360))) * mesh.scale.x * 0.011, 2, 9);
 
         this.side = (mesh.position.x / FOCUS) / (Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
         this.lift = mesh.position.y / FOCUS / Math.tan((this.camera.fov * Math.PI) / 360);

@@ -1,1 +1,33 @@
 # bitcraft
+
+CV and portfolio of Manuel Kugelmann, Bitcraft IT Consulting.
+
+| | Link | Branch |
+|---|---|---|
+| **Release** | https://manuelkugelmann.github.io/bitcraft/ | `main` |
+| **Dev** | https://manuelkugelmann.github.io/bitcraft/dev/ | `dev` |
+
+Any other branch is published under `/bitcraft/<branch>/` and removed again when the branch is deleted.
+
+## How it works
+
+- `content/cv.js` holds all text. The page, the 3D scene and the printed CV are built from it.
+- The page is plain HTML and CSS. It works without scripts and without WebGL, and it prints as a CV.
+- On top of it runs a three.js scene. Scrolling flies through the projects: distant bubbles show a picture and a title,
+  the details fill in up close.
+- Each project has a sculpture, modelled in code (`tools/sculptures.mjs`) and baked into a signed distance volume. The
+  shader (`src/scene/sculpture.js`) marches through two volumes at once and blends them, so one object melts into the next.
+
+## Commands
+
+```bash
+npm install
+npm run dev                          # http://localhost:8090
+npm test
+npm run build
+npm run sculpt -- puffer             # bake one sculpture (all without a name)
+npm run shots -- thumbs puffer       # its thumbnail, rendered in the installed Chrome
+npm run shots -- page 0 1 1.5 --tall # pictures of the flight in shots/
+```
+
+Fonts: Bodoni Moda, IBM Plex Sans and IBM Plex Mono (SIL Open Font License), served from this site.

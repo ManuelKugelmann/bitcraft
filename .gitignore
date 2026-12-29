@@ -1,0 +1,13 @@
+node_modules/
+dist/
+shots/
+*.log
+.env
+.env.*
+*token*.txt
+replicate.txt
+.claude/settings.local.json
+.worktrees/
+.DS_Store
+Thumbs.db
+desktop.ini

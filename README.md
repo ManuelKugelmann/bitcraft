@@ -28,6 +28,8 @@ npm run build
 npm run sculpt -- puffer             # bake one sculpture (all without a name)
 npm run shots -- thumbs puffer       # its thumbnail, rendered in the installed Chrome
 npm run shots -- page 0 1 1.5 --tall # pictures of the flight in shots/
+npm run shots -- fallback --soft     # a device without a graphics card must land on the flat page
+npm run shots -- page 0 --size=1200x630 --out=public/og.jpg   # the link preview image
 ```
 
 Fonts: Bodoni Moda, IBM Plex Sans and IBM Plex Mono (SIL Open Font License), served from this site.

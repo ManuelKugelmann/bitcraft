@@ -81,6 +81,26 @@ function puffer() {
     ];
 }
 
+function palette() {
+    const lean = (f) => rotY(rotX(f, 24), 0);
+    const board = cut(melt(0.2, at(cylZ(0.6, 0.045, 0.03), -0.14, 0.04, 0), at(cylZ(0.46, 0.045, 0.03), 0.36, -0.12, 0)),
+        at(cylZ(0.105, 0.3), 0.47, -0.3, 0), at(cylZ(0.16, 0.3), 0.86, -0.42, 0));
+    const blob = (a, r, k) => at(ellipsoid(0.115 * k, 0.1 * k, 0.07), -0.14 + cos(a) * r, 0.04 + sin(a) * r, 0.07);
+    const dabs = range(6).map((i) => blob(0.55 + i * 0.62, 0.43, 1 + 0.18 * sin(i * 2.2)));
+    const swirl = range(9).map((i) => { const a = i * 0.9, r = 0.03 + i * 0.019; return at(sphere(0.075 - i * 0.004), 0.06 + cos(a) * r, -0.06 + sin(a) * r, 0.06 + i * 0.004); });
+    const brush = [[-0.5, -0.02, 0.3], [0.78, -0.72, 0.36]];
+    const along = (t) => brush[0].map((v, i) => v + (brush[1][i] - v) * t);
+    return [
+        [lean(board), LACQUER],
+        [lean(any(dabs[0], dabs[2], dabs[4])), GLOW],
+        [lean(any(dabs[1], dabs[3], dabs[5])), GOLD],
+        [lean(melt(0.05, ...swirl)), GOLD],
+        [lean(limb(along(0.3), along(1), 0.03, 0.022)), LACQUER],
+        [lean(limb(along(0.16), along(0.3), 0.04, 0.034)), GOLD],
+        [lean(limb(along(0), along(0.16), 0.012, 0.05)), GLOW]
+    ];
+}
+
 function robot() {
     const head = box(0.64, 0.5, 0.5, 0.17);
     return [
@@ -311,4 +331,4 @@ function turtle() {
     ];
 }
 
-export const sculptures = { bits, cornell, egg, puffer, robot, vending, wheel, vr, book, softbox, ship, walker, parking, probe, crt, turtle };
+export const sculptures = { bits, cornell, egg, puffer, palette, robot, vending, wheel, vr, book, softbox, ship, walker, parking, probe, crt, turtle };

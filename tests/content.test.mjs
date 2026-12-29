@@ -34,6 +34,7 @@ test('baked volumes are complete and hold a closed object', () => {
 
 test('the CV lists are filled and the page carries them without a script', () => {
     assert.ok(history.length > 15 && education.length && skills.length && person.links.length);
+    assert.ok(existsSync('public/og.jpg'), 'link preview image');
     const html = body('/bitcraft/dev/');
     for (const s of stations) assert.ok(html.includes(`id="${s.id}"`) && html.includes(`/bitcraft/dev/thumbs/${s.id}.webp`), s.id);
 });

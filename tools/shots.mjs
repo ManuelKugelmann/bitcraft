@@ -2,25 +2,42 @@
 //   node tools/shots.mjs thumbs [id ...]     thumbnails of the sculptures -> public/thumbs
 //   node tools/shots.mjs page 0 1 1.5 ...    the flight at these stops -> shots/ (--tall for a phone, --url=... for a deployed page)
 //   node tools/shots.mjs plain --url=...     the page without scripts and the printed CV -> shots/plain.jpg, shots/cv.pdf
+//   node tools/shots.mjs grab out.jpg --url=...   a picture of any page, for project pictures (--wait=ms before the shot)
+//   node tools/shots.mjs fallback --soft     checks that a slow device is moved to the flat page
+// Everywhere: --size=1200x630 for the window, --out=file for a single picture, --soft to render without a graphics card.
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 import { mkdirSync } from 'node:fs';
 import { VIEWS } from '../src/scene/views.js';
 
 const args = process.argv.slice(2), flags = args.filter((a) => a.startsWith('--')), [what, ...rest] = args.filter((a) => !a.startsWith('--'));
-const tall = flags.includes('--tall'), remote = flags.find((f) => f.startsWith('--url='))?.slice(6);
+const flag = (name) => flags.find((f) => f.startsWith(`--${name}=`))?.slice(name.length + 3);
+const tall = flags.includes('--tall'), soft = flags.includes('--soft'), remote = flag('url'), out = flag('out');
+const size = flag('size')?.split('x').map(Number);
 const chrome = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const server = remote ? null : await createServer({ server: { port: 0 }, logLevel: 'error' });
 await server?.listen();
 const url = remote || server.resolvedUrls.local[0];
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: [`--use-angle=${soft ? 'swiftshader' : 'd3d11'}`, soft ? '--enable-unsafe-swiftshader' : '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
 try {
     const page = await browser.newPage(), problems = [];
     page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) problems.push(m.text()); });
     page.on('pageerror', (e) => problems.push(String(e)));
     page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
-    await page.setViewport(what === 'thumbs' ? { width: 1024, height: 1024 } : tall ? { width: 412, height: 860, deviceScaleFactor: 2 } : { width: 1600, height: 900 });
-    if (what === 'plain') {
+    await page.setViewport(size ? { width: size[0], height: size[1] } : what === 'thumbs' ? { width: 1024, height: 1024 } : tall ? { width: 412, height: 860, deviceScaleFactor: 2 } : { width: 1600, height: 900 });
+    if (what === 'grab') {
+        await page.goto(url, { waitUntil: 'networkidle2', timeout: 40000 });
+        await new Promise((ok) => setTimeout(ok, Number(flag('wait') ?? 2500)));
+        await page.screenshot({ path: rest[0], type: rest[0].endsWith('.webp') ? 'webp' : 'jpeg', quality: 84 });
+        console.log(`${rest[0]}: ${await page.title()}`);
+    } else if (what === 'fallback') {
+        // A device without a graphics card must end up on the flat page by itself: run with --soft.
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction('document.documentElement.classList.contains("ready")', { timeout: 60000 });
+        const t0 = Date.now();
+        await page.waitForFunction('!document.documentElement.classList.contains("fly") && document.readyState === "complete"', { timeout: 60000, polling: 500 });
+        console.log(`flat page after ${((Date.now() - t0) / 1000).toFixed(1)} s, button says "${await page.$eval('#mode', (b) => b.textContent)}"`);
+    } else if (what === 'plain') {
         // The page as a reader without scripts gets it, and the CV as it prints. Needs a built page: --url=...
         mkdirSync('shots', { recursive: true });
         await page.setJavaScriptEnabled(false);
@@ -29,12 +46,10 @@ try {
         await page.screenshot({ path: 'shots/plain.jpg', type: 'jpeg', quality: 80, fullPage: true });
         await page.pdf({ path: 'shots/cv.pdf', format: 'A4' });
         console.log('plain page and CV written');
-        if (problems.length) console.log([...new Set(problems)].join('\n'));
-        process.exit(0);
-    }
+    } else {
     const t0 = Date.now();
     await page.goto(`${url}?fly`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: 45000 });
+    await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: soft ? 110000 : 45000 });
     console.log(`ready after ${Date.now() - t0} ms on ${await page.evaluate(() => { const g = window.__flight.flight.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; })}`);
     if (what === 'thumbs') {
         mkdirSync('public/thumbs', { recursive: true });
@@ -63,11 +78,12 @@ try {
             await page.evaluate((v) => window.__flight.jump(v), at);
             await new Promise((ok) => setTimeout(ok, 1300));
             const fps = await page.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => (++n < 20 ? requestAnimationFrame(f) : ok(Math.round(20000 / (performance.now() - t)))); requestAnimationFrame(f); }));
-            await page.screenshot({ path: `shots/${tall ? 'tall-' : ''}${String(at).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 80 });
+            await page.screenshot({ path: out || `shots/${tall ? 'tall-' : ''}${String(at).padStart(5, '0')}.jpg`, type: 'jpeg', quality: out ? 86 : 80 });
             console.log(`stop ${at}: ${fps} fps, ratio ${await page.evaluate(() => window.__flight.flight.ratio.toFixed(2))}`);
         }
     }
-    if (problems.length) { console.log([...new Set(problems)].slice(0, 12).join('\n')); process.exitCode = 1; }
+    }
+    if (problems.length) { console.log([...new Set(problems)].slice(0, 12).join('\n')); if (what !== 'grab') process.exitCode = 1; }
 } finally {
     await browser.close(); await server?.close();
 }

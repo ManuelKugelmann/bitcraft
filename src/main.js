@@ -20,12 +20,14 @@ function canFly() {
 }
 const able = canFly(), stored = localStorage.getItem('view');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fly = able && (query.has('fly') || (stored ? stored === 'fly' : !calm));
+// A device that proved too slow for the flight in this visit gets the flat page, unless the reader asked for 3D.
+const asked = query.has('fly') || stored === 'fly';
+const fly = able && (asked || (!stored && !calm && !sessionStorage.getItem('slow')));
 
 if (able) {
     const b = $('#mode');
     b.hidden = false; b.textContent = fly ? 'Flat view' : '3D view';
-    b.onclick = () => { localStorage.setItem('view', fly ? 'flat' : 'fly'); location.reload(); };
+    b.onclick = () => { localStorage.setItem('view', fly ? 'flat' : 'fly'); sessionStorage.removeItem('slow'); location.reload(); };
 }
 if (fly) start().catch((e) => { console.error(e); root.classList.remove('fly'); });
 
@@ -39,6 +41,7 @@ async function start() {
     const opening = { id: 'bits', accent: '#ffb45a' };
     const stops = [opening, ...stations, { ...opening }].map((s) => ({ ...s, ...VIEWS[s.id] }));
     const flight = new Flight($('#scene'), stops, base);
+    if (!asked) flight.onSlow = () => { sessionStorage.setItem('slow', '1'); location.reload(); };
     const sections = [$('#top'), ...document.querySelectorAll('.station'), $('#cv')];
     const panels = [$('.intro'), ...document.querySelectorAll('.panel')], rail = [...document.querySelectorAll('.rail a')];
     let tops = [];

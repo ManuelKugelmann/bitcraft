@@ -61,6 +61,7 @@ export const stations = [
             { label: 'Play', href: `${PAGES}/Drago-Go/` },
             { label: 'Code', href: `${GH}/Drago-Go` }
         ],
+        image: { src: 'drago.webp', alt: 'Title screen of Drago-Go: a small dragon on a snowy hill above a village' },
         accent: '#5fe08a'
     },
     {
@@ -83,6 +84,27 @@ export const stations = [
         ],
         image: { src: 'lompi.webp', alt: 'A pufferfish and a sea turtle swimming over a coral reef in Super Lompi Land' },
         accent: '#38d6ff'
+    },
+    {
+        id: 'palette',
+        object: 'Painter’s palette',
+        title: 'SoftPalette',
+        years: '2026',
+        client: 'Own project',
+        role: 'Author',
+        lead: 'Turns a handful of colours into a smooth colour grade.',
+        points: [
+            'Maps any image into a palette you choose, live in the browser.',
+            'Builds a 3D lookup table in which every cell is a distance-weighted blend of the palette colours.',
+            'The table can be used for real-time colour grading in a game or a film.'
+        ],
+        tags: ['3D LUT', 'Colour grading', 'JavaScript'],
+        links: [
+            { label: 'Try it', href: `${PAGES}/SoftPalette/` },
+            { label: 'Code', href: `${GH}/SoftPalette` }
+        ],
+        image: { src: 'softpalette.webp', alt: 'SoftPalette: palette presets on the left, a hue test image before and after grading, and the lookup table controls' },
+        accent: '#ff6ad5'
     },
     {
         id: 'robot',

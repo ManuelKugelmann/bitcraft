@@ -216,7 +216,7 @@ void main() {
         const from = this.place(k), to = this.place(k + 1), e = smooth(0.1, 0.9, f);
         const mesh = this.sculpture.mesh, swell = Math.sin(Math.PI * morph);
         mesh.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(time * 0.6) * 0.02, -FOCUS + swell * 0.35);
-        mesh.scale.setScalar(mix(from[2], to[2], e) * (1 + swell * 0.06));
+        mesh.scale.setScalar(mix(from[2] * (A.size ?? 1), to[2] * (B.size ?? 1), e) * (1 + swell * 0.06));
         const ya = A.turn ?? -0.45, yb = (B.turn ?? -0.45) + Math.PI * 2;
         mesh.rotation.set(0.2 - this.look.y * 0.22 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e, mix(ya, yb, e) + Math.sin(time * 0.35) * 0.3 + this.look.x * 0.4, 0);
         mesh.updateMatrixWorld();
@@ -283,11 +283,14 @@ void main() {
 
     /** Trades resolution for a steady frame rate. */
     adapt(dt) {
-        if (dt > 0.25 || this.fixed) return;
-        this.times.push(dt);
-        if (this.times.length < 45) return;
-        const mean = this.times.sort((a, b) => a - b)[22]; this.times = [];
-        const next = mean > 0.024 ? Math.max(0.5, this.ratio * 0.82) : mean < 0.0125 ? Math.min(this.cap, this.ratio * 1.1) : this.ratio;
+        if (this.fixed) return;
+        this.times.push(dt); this.span = (this.span ?? 0) + dt;
+        if (this.times.length < 45 && this.span < 3) return;
+        const mean = this.times.sort((a, b) => a - b)[this.times.length >> 1]; this.times = []; this.span = 0;
+        // Too slow even at the lowest resolution: the page offers its flat view instead.
+        this.slow = this.ratio <= 0.5 && mean > 0.055 ? (this.slow ?? 0) + 1 : 0;
+        if (this.slow === 2) this.onSlow?.();
+        const next = mean > 0.1 ? 0.5 : mean > 0.024 ? Math.max(0.5, this.ratio * 0.82) : mean < 0.0125 ? Math.min(this.cap, this.ratio * 1.1) : this.ratio;
         if (Math.abs(next - this.ratio) > 0.02) { this.ratio = next; this.sculpture.material.uniforms.uSteps.value = next < 0.8 ? 64 : 90; this.resize(); }
     }
 }

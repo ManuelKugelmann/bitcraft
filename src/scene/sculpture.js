@@ -23,10 +23,12 @@ uniform int uSteps;
 const float E = ${EXTENT.toFixed(2)};
 const float VOXEL = ${((2 * EXTENT) / N).toFixed(5)};
 
-// How far this point has already turned into the next object: a front that climbs and swirls.
+// How far this point has already turned into the next object: a narrow front that climbs and swirls, so that the
+// old object still stands above it while the new one is finished below.
 float front(vec3 p) {
-    float w = 0.5 + 0.42 * p.y + 0.1 * sin(p.x * 4.0 + p.z * 3.0 + uTime) + 0.06 * sin(p.z * 7.0 - p.y * 5.0);
-    return smoothstep(0.0, 1.0, clamp(uMorph * 1.9 - w * 0.9, 0.0, 1.0));
+    float w = 0.5 + 0.42 * p.y + 0.07 * sin(p.x * 4.0 + p.z * 3.0 + uTime) + 0.04 * sin(p.z * 7.0 - p.y * 5.0);
+    float at = mix(-0.22, 1.24, uMorph);
+    return 1.0 - smoothstep(at - 0.17, at + 0.17, w);
 }
 
 vec2 field(vec3 p) {
@@ -40,7 +42,7 @@ vec2 field(vec3 p) {
             float ripple = sin(p.x * 9.0 + uTime * 1.7) * sin(p.y * 8.0 - uTime * 1.3) * sin(p.z * 9.0 + uTime);
             m.x -= melt * (0.035 + 0.03 * ripple);
             // A molten core keeps mass in the middle while thin parts dissolve.
-            float core = length(p * vec3(1.0, 0.85, 1.0)) - 0.36 * all + 0.06 * ripple;
+            float core = length(p * vec3(1.0, 0.85, 1.0)) - 0.3 * all + 0.06 * ripple;
             float k = 0.18 * all + 0.001, h = max(k - abs(m.x - core), 0.0) / k;
             float c = clamp(0.5 + 0.5 * (m.x - core) / k, 0.0, 1.0);
             b = vec2(min(m.x, core) - h * h * k * 0.25, mix(m.y, 0.5, c * all));

@@ -4,6 +4,8 @@ import { person, stations, history, education, skills } from '../content/cv.js';
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = ({ label, href }) => `<a href="${esc(href)}" rel="noopener">${esc(label)}</a>`;
 
+const next = (i) => (stations[i + 1] ? { id: stations[i + 1].id, title: stations[i + 1].short || stations[i + 1].title } : { id: 'cv', title: 'CV' });
+
 const station = (s, i, base) => `
 <section class="station ${i % 2 ? 'right' : 'left'}" id="${s.id}" style="--accent:${s.accent}" data-stop="${i + 1}">
   <article class="panel">
@@ -15,6 +17,7 @@ const station = (s, i, base) => `
     ${s.image ? `<figure class="lod" style="--at:.62"><img src="${base}img/${s.image.src}" alt="${esc(s.image.alt)}" loading="lazy"></figure>` : ''}
     <p class="tags lod" style="--at:.74">${s.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
     ${s.links ? `<p class="links lod" style="--at:.8">${s.links.map(link).join('')}</p>` : ''}
+    <p class="next lod" style="--at:.86">Next <a href="#${next(i).id}">${esc(next(i).title)}</a></p>
   </article>
 </section>`;
 

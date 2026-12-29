@@ -70,6 +70,18 @@ async function start() {
             for (const part of el.querySelectorAll('.lod')) part.classList.toggle('in', d >= 0 || near > Number(part.style.getPropertyValue('--at')));
             el.classList.toggle('live', near > 0.55);
         });
+        // The text on show, for the bubbles to keep clear of.
+        const el = panels[Math.round(p)], near = el ? clamp(1 - Math.abs(p - Math.round(p)) / 0.42) : 0;
+        flight.avoid = null;
+        if (near > 0.15) {
+            const box = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, k: clamp((near - 0.15) / 0.3) };
+            for (const part of el.children) {
+                const q = part.getBoundingClientRect();
+                if (!q.height) continue;
+                box.l = Math.min(box.l, q.left); box.t = Math.min(box.t, q.top); box.r = Math.max(box.r, q.right); box.b = Math.max(box.b, q.bottom);
+            }
+            if (box.b > box.t) flight.avoid = box;
+        }
         const now = Math.round(p) - 1;
         if (now !== active) { active = now; rail.forEach((a, i) => a.classList.toggle('on', i === now)); root.classList.toggle('at-cv', now >= stations.length); }
     };
@@ -98,8 +110,23 @@ async function start() {
         flight.hover = free ? flight.pick(e.clientX, e.clientY) : -1;
         root.style.cursor = flight.hover >= 0 ? 'pointer' : '';
     });
+    // Dragging sideways on free ground turns the object.
+    let drag = null, dragged = 0;
+    addEventListener('pointerdown', (e) => {
+        if (e.button || e.target.closest('a, button, .live, .cv')) return;
+        drag = { x: e.clientX, t: e.timeStamp }; dragged = 0; flight.dragging = true; flight.spinV = 0;
+    });
+    addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = (e.clientX - drag.x) * (7 / innerWidth), dt = Math.max(4, e.timeStamp - drag.t) / 1000;
+        flight.spin += dx; flight.spinV = flight.spinV * 0.6 + (dx / dt) * 0.4; dragged += Math.abs(e.clientX - drag.x);
+        drag = { x: e.clientX, t: e.timeStamp };
+    });
+    const drop = () => { drag = null; flight.dragging = false; };
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
     addEventListener('click', (e) => {
-        if (e.target.closest('a, button, .live, .cv') || getSelection().toString()) return;
+        if (dragged > 8 || e.target.closest('a, button, .live, .cv') || getSelection().toString()) return;
         const i = flight.pick(e.clientX, e.clientY);
         if (i > 0) sections[i].scrollIntoView({ behavior: 'smooth' });
     });

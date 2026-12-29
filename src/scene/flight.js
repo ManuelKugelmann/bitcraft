@@ -103,6 +103,10 @@ export class Flight {
         this.pointer = new THREE.Vector2(); this.look = new THREE.Vector2();
         this.tint = new THREE.Color(stops[0].accent);
         this.hover = -1;
+        // Dragging turns the object; it runs on and comes back by itself.
+        this.spin = 0; this.spinV = 0; this.dragging = false;
+        /** The text that is on show, as a window rectangle with a strength k; bubbles fade where they would cover it. */
+        this.avoid = null;
 
         this.back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
             ...backdrop, depthTest: false, depthWrite: false,
@@ -208,6 +212,10 @@ void main() {
         if (k !== this.stop) { this.stop = k; this.prepare(f > 0.5 ? k + 1 : k).catch(() => {}); }
         const A = this.stops[k], B = this.stops[k + 1];
         this.look.lerp(this.pointer, 1 - Math.exp(-dt * 4));
+        if (!this.dragging) {
+            this.spin += this.spinV * dt; this.spinV *= Math.exp(-dt * 2.2);
+            if (Math.abs(this.spinV) < 0.5) { this.spin -= Math.round(this.spin / (2 * Math.PI)) * 2 * Math.PI; this.spin *= Math.exp(-dt * 0.9); }
+        }
 
         this.camera.position.set(this.look.x * 0.28, this.look.y * 0.18, 0);
         this.camera.lookAt(this.look.x * 0.08, this.look.y * 0.05, -FOCUS);
@@ -218,7 +226,7 @@ void main() {
         mesh.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(time * 0.6) * 0.02, -FOCUS + swell * 0.35);
         mesh.scale.setScalar(mix(from[2] * (A.size ?? 1), to[2] * (B.size ?? 1), e) * (1 + swell * 0.06));
         const ya = A.turn ?? -0.45, yb = (B.turn ?? -0.45) + Math.PI * 2;
-        mesh.rotation.set(0.2 - this.look.y * 0.22 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e, mix(ya, yb, e) + Math.sin(time * 0.35) * 0.3 + this.look.x * 0.4, 0);
+        mesh.rotation.set(0.2 - this.look.y * 0.22 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e, mix(ya, yb, e) + Math.sin(time * 0.35) * 0.3 + this.look.x * 0.4 + this.spin, 0);
         mesh.updateMatrixWorld();
         const u = this.sculpture.material.uniforms;
         u.uToWorld.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(mesh.rotation));
@@ -254,8 +262,8 @@ void main() {
         ball.visible = label.visible = rel > 0.04 && rel < 9 && dim > 0.3;
         b.screen.r = 0;
         if (!ball.visible) return;
-        // Five places around the object, so that neighbours never meet and the text stays free. From there each bubble
-        // closes in on the spot where its own object will stand.
+        // Four places around the object, so that neighbours never meet. From there each bubble closes in on the spot
+        // where its own object will stand.
         const [fx, fy, fs] = this.place(i), away = smooth(0.0, 0.9, rel), depth = FOCUS + rel * 3.1;
         const half = depth * Math.tan((this.camera.fov * Math.PI) / 360), slot = (this.wide ? WIDE : TALL)[i % 4], close = mix(1, 0.2, smooth(3.7, 7, rel));
         const x = mix(fx, (this.side + slot[0] * close) * half * this.camera.aspect, away), y = mix(fy, (this.lift + slot[1] * close) * half, away);
@@ -265,13 +273,25 @@ void main() {
         ball.position.set(x, y + bob, -depth); ball.scale.setScalar(size); ball.quaternion.copy(this.camera.quaternion);
         ball.renderOrder = 20 - rel;
         const fog = smooth(9, 3.5, rel), arrive = smooth(0.03, 0.3, rel);
-        u.uAlpha.value = fog * arrive * dim; u.uHover.value = b.hover; u.uOpen.value = smooth(0.8, 0.42, rel);
+        u.uHover.value = b.hover; u.uOpen.value = smooth(0.8, 0.42, rel);
         const wide = depth * (this.wide ? mix(0.2, 0.16, clamp((rel - 1) / 3)) : 0.15) * (1 + 0.05 * b.hover);
         label.scale.setScalar(wide); label.quaternion.copy(this.camera.quaternion);
         label.position.set(x, y + bob - size - wide * 0.155, -depth); label.renderOrder = 70 - rel;
-        label.material.opacity = (this.wide ? smooth(4.6, 3.9, rel) * smooth(0.62, 0.95, rel) * dim : 0);
-        const s = ball.position.clone().project(this.camera), h = window.innerHeight;
-        b.screen = { x: ((s.x + 1) / 2) * window.innerWidth, y: ((1 - s.y) / 2) * h, r: rel > 0.5 && rel < 4.6 ? (size / depth / Math.tan((this.camera.fov * Math.PI) / 360)) * (h / 2) : 0, rel };
+        const named = this.wide ? smooth(4.6, 3.9, rel) * smooth(0.62, 0.95, rel) : 0;
+        // In window pixels: the ball, and the title below it.
+        const s = ball.position.clone().project(this.camera), h = window.innerHeight, a = this.avoid, m = 12;
+        const px = (v) => (v / depth / Math.tan((this.camera.fov * Math.PI) / 360)) * (h / 2);
+        const sx = ((s.x + 1) / 2) * window.innerWidth, sy = ((1 - s.y) / 2) * h, r = px(size), lw = px(wide * 0.36), lb = sy + r + px(wide * 0.27);
+        let covers = 0;
+        if (a && rel > 0.45) {
+            const ballOn = sx + r > a.l - m && sx - r < a.r + m && sy + r > a.t - m && sy - r < a.b + m;
+            const titleOn = named > 0.05 && sx + lw > a.l - m && sx - lw < a.r + m && lb > a.t - m && sy + r < a.b + m;
+            covers = ballOn || titleOn ? a.k : 0;
+        }
+        b.hide = mix(b.hide ?? 0, covers, 1 - Math.exp(-dt * 8));
+        u.uAlpha.value = fog * arrive * dim * (1 - 0.92 * b.hide);
+        label.material.opacity = named * dim * (1 - b.hide);
+        b.screen = { x: sx, y: sy, r: rel > 0.5 && rel < 4.6 && b.hide < 0.5 ? r : 0, rel };
     }
 
     /** The bubble under a point of the window, nearest first; -1 for none. */

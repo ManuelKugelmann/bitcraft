@@ -16,7 +16,7 @@ const station = (s, i, base) => `
     <p class="lead lod" style="--at:.3">${esc(s.lead)}</p>
     <ul class="points">${s.points.map((p, j) => `<li class="lod" style="--at:${(0.44 + j * 0.08).toFixed(2)}">${esc(p)}</li>`).join('')}</ul>
     <dl class="facts lod" style="--at:.7">${fact('Role', s.role && esc(s.role))}${fact('Skills', s.skills.map(esc).join(' · '))}${fact('Tools', s.tags.map(esc).join(', '))}</dl>
-    ${s.image ? `<figure class="lod" style="--at:.76"><img src="${base}img/${s.image.src}" alt="${esc(s.image.alt)}" loading="lazy"><figcaption><span class="hint">The drawing is rebuilt from a picture: point at it to see the picture. </span><a href="${esc(s.image.source)}" rel="noopener">${esc(s.image.credit)}</a></figcaption></figure>` : ''}
+    ${s.image ? `<figure class="lod" style="--at:.76"><img src="${base}img/${s.image.src}" alt="${esc(s.image.alt)}" loading="lazy"><figcaption><span class="hint">The drawing is rebuilt from a picture: <span class="point">point at</span><span class="tap">tap</span> it to see the picture. </span><a href="${esc(s.image.source)}" rel="noopener">${esc(s.image.credit)}</a></figcaption></figure>` : ''}
     ${s.links ? `<p class="links lod" style="--at:.8">${s.links.map(link).join('')}</p>` : ''}
     <p class="next lod" style="--at:.86">Next <a href="#${next(i).id}">${esc(next(i).title)}</a></p>
     </div>
@@ -30,20 +30,16 @@ const row = ({ when, what, who, how, links }) => `<li><time>${esc(when)}</time><
  * own column wherever a project pulls on it. `small` is the rail beside the reel, without words.
  */
 function threads(small) {
-    const n = stations.length, rh = small ? 26 : 30, top = small ? 16 : 64, col = small ? 5 : 30, x0 = small ? 15 : 64, gap = small ? 1.2 : 3;
-    const x = (k, on) => (on ? x0 + k * col : 3 + k * gap), y = (r) => top + r * rh, h = y(n - 1) + (small ? 16 : 20), w = small ? x0 + 5 * col + 5 : 620;
+    const n = stations.length, rh = small ? 26 : 30, top = small ? 16 : 64, col = small ? 5 : 24, x0 = small ? 5 : 12;
+    const x = (k) => x0 + k * col, y = (r) => top + r * rh, h = y(n - 1) + (small ? 16 : 20), w = small ? x0 * 2 + 5 * col : 390;
     const uses = (r, k) => stations[r].skills.includes(core[k]);
-    const paths = core.map((name, k) => {
-        let d = `M${x(k, false)} ${top - rh * 0.8}`, px = x(k, false), py = top - rh * 0.8;
-        for (let r = 0; r < n; r++) {
-            const nx = x(k, uses(r, k)), ny = y(r), m = (ny - py) / 2;
-            d += nx === px ? `V${ny}` : `C${px} ${py + m} ${nx} ${ny - m} ${nx} ${ny}`;
-            px = nx; py = ny;
-        }
-        return `<path d="${d}V${h}"/>`;
+    // One upright thread for each skill; a project ties together the threads it draws on.
+    const paths = core.map((name, k) => `<path d="M${x(k)} ${top - rh * 0.6}V${h}"/>`).join('') + stations.map((s, r) => {
+        const on = core.map((_, k) => k).filter((k) => uses(r, k));
+        return on.length > 1 ? `<path class="tie" d="M${x(on[0])} ${y(r)}H${x(on.at(-1))}"/>` : '';
     }).join('');
-    const rows = stations.map((s, r) => `<a class="row" href="#${s.id}" style="--accent:${s.accent}"><title>${esc(s.years)} ${esc(s.short || s.title)}</title><rect x="0" y="${y(r) - rh / 2}" width="${w}" height="${rh}"/>${core.map((_, k) => (uses(r, k) ? `<circle cx="${x(k, true)}" cy="${y(r)}" r="${small ? 1.9 : 3.2}"/>` : '')).join('')}${small ? '' : `<text x="${x0 + 6 * col + 6}" y="${y(r) + 4}"><tspan class="when">${esc(s.years)}</tspan><tspan dx="12">${esc(s.short || s.title)}</tspan></text>`}</a>`).join('');
-    const heads = small ? '' : core.map((name, k) => `<text class="head" transform="translate(${x(k, true) + 3} ${top - 22}) rotate(-38)">${esc(name)}</text>`).join('');
+    const rows = stations.map((s, r) => `<a class="row" href="#${s.id}" style="--accent:${s.accent}"><title>${esc(s.years)} ${esc(s.short || s.title)}</title><rect x="0" y="${y(r) - rh / 2}" width="${w}" height="${rh}"/>${core.map((_, k) => (uses(r, k) ? `<circle cx="${x(k)}" cy="${y(r)}" r="${small ? 1.9 : 3.2}"/>` : '')).join('')}${small ? '' : `<text x="${x0 + 6 * col + 6}" y="${y(r) + 4}"><tspan class="when">${esc(s.years)}</tspan><tspan dx="12">${esc(s.short || s.title)}</tspan></text>`}</a>`).join('');
+    const heads = small ? '' : core.map((name, k) => `<text class="head" transform="translate(${x(k) + 3} ${top - 22}) rotate(-38)">${esc(name)}</text>`).join('');
     return `<svg class="threads" viewBox="0 0 ${w} ${h}" ${small ? 'aria-hidden="true"' : `role="img" aria-label="Which of the six core skills each project draws on"`}><g class="strands">${paths}</g>${heads}${rows}</svg>`;
 }
 

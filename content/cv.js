@@ -64,7 +64,7 @@ export const stations = [
         links: [{ label: 'iovent coffee stations', href: 'https://www.iovent.net/produkte' }],
         image: {
             src: 'vending.webp', alt: 'An iovent coffee station: a tall cabinet with a touch screen, a cup outlet and a payment terminal',
-            credit: 'Picture: iovent GmbH', source: 'https://www.iovent.net/produkte'
+            credit: 'Picture: iovent GmbH', source: 'https://www.iovent.net/whitepaper-tankstelle'
         },
         accent: '#e8a27c'
     },
@@ -91,7 +91,7 @@ export const stations = [
         ],
         image: {
             src: 'wheel.webp', alt: 'From the driver’s seat of a driving simulator: a tree-lined road on the screen beyond the windscreen',
-            credit: 'Picture: Usaneers GmbH', source: 'https://www.usaneers.de/simulatoren-trainings/'
+            credit: 'Picture: Usaneers GmbH', source: 'https://www.usaneers.de/wp-content/uploads/2023/08/Simulatoren-VR-Ansicht.jpg'
         },
         accent: '#a9bfdc'
     },
@@ -226,7 +226,7 @@ export const stations = [
         links: [{ label: 'PALIS round towers', href: 'https://www.palis.de/automatic-parking-products/round-palis/' }],
         image: {
             src: 'parking.webp', alt: 'Inside a round car tower: a lift carries a red car past bays filled with cars',
-            credit: 'Picture: PALIS', source: 'https://www.palis.de/automatic-parking-products/round-palis/'
+            credit: 'Picture: from palis.de', source: 'https://www.palis.de/automatic-parking-products/round-palis/'
         },
         accent: '#e38a76'
     },

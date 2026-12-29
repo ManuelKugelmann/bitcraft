@@ -43,8 +43,16 @@ async function start() {
     let tops = [];
     const measure = () => {
         flight.resize(); tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
-        // How much of the height each text leaves free above itself; on a tall screen the figure lives there.
-        flight.free = panels.map((el) => (el ? clamp((innerHeight - el.offsetHeight) / innerHeight, 0.2, 0.7) : 0.45));
+        // The part of the window each text leaves free for its figure: beside the text on a wide window, above it on
+        // a tall one. In fractions of the window.
+        const W = innerWidth, H = innerHeight, gap = Math.min(W, H) * 0.035, bar = $('.bar').offsetHeight;
+        const railBox = $('.rail').getBoundingClientRect(), edge = railBox.width ? railBox.left : W;
+        flight.room = panels.map((el) => {
+            const l = el.offsetLeft, r = l + el.offsetWidth;
+            const box = !flight.wide ? [gap, bar + gap * 0.4, W - gap, el.offsetTop - gap * 0.6]
+                : l + r > W ? [gap, bar + gap, l - gap, H - gap] : [r + gap, bar + gap, edge - gap, H - gap];
+            return { x0: box[0] / W, y0: box[1] / H, x1: box[2] / W, y1: box[3] / H };
+        });
     };
     measure();
     addEventListener('resize', measure);

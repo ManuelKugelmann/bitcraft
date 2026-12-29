@@ -2,43 +2,58 @@
 //   node tools/figures.mjs            all
 //   node tools/figures.mjs parking    some
 // A figure is rebuilt from a picture (traces/<id>.json, written by tools/trace.py) or drawn in code (tools/drawn.mjs).
-// Either way it is a handful of strokes, cut here into short pieces of one length. All figures hold the same number of
-// pieces in a shared order, so one figure turns into the next by moving piece i to piece i.
+// Either way it is a handful of strokes, cut here into short pieces that follow each other along the line, as a pen
+// would draw them. All figures hold the same number of pieces, so one figure turns into the next by moving piece i to
+// piece i, and the pieces of a line stay joined on the way.
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { drawn } from './drawn.mjs';
-import { COUNT, REACH, BYTES, STEP } from '../src/scene/lines-format.js';
+import { COUNT, REACH, BYTES } from '../src/scene/lines-format.js';
 
 const traced = readdirSync('traces').filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 const want = process.argv.slice(2), ids = [...new Set([...traced, ...Object.keys(drawn)])].filter((id) => !want.length || want.includes(id));
 mkdirSync('public/lines', { recursive: true });
 
-/** Cuts strokes into pieces of about STEP; a figure with more line than COUNT pieces of that length gets longer pieces. */
+/** Puts the strokes in the order a pen would draw them: start at the top, then always go on with the nearest end. */
+function chain(paths) {
+    const end = (p, last) => p.pts[last ? p.pts.length - 1 : 0], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const left = [...paths], out = [];
+    let at = [0, 9, 0];
+    while (left.length) {
+        let best = 0, flip = false, d = Infinity;
+        left.forEach((p, i) => { for (const last of [false, true]) { const x = far(at, end(p, last)); if (x < d) { d = x; best = i; flip = last; } } });
+        const [p] = left.splice(best, 1);
+        if (flip) { p.pts.reverse(); p.at = p.at.map((v) => p.len - v).reverse(); }
+        out.push(p); at = end(p, true);
+    }
+    return out;
+}
+
+/** Cuts the strokes into COUNT pieces, one after the other along the line, each stroke getting its share by length. */
 function pieces(strokes) {
-    const paths = strokes.map(({ pts, w }) => {
+    const paths = chain(strokes.map(({ pts, w }) => {
         const at = [0];
         for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
-        return { pts, w, at, len: at.at(-1) };
-    }).filter((p) => p.len > 1e-4);
-    const total = paths.reduce((s, p) => s + p.len, 0), step = Math.max(STEP, total / (COUNT - paths.length));
+        return { pts: pts.map((p) => [...p]), w, at, len: at.at(-1) };
+    }).filter((p) => p.len > 1e-4));
+    const total = paths.reduce((s, p) => s + p.len, 0);
+    if (paths.length > COUNT) throw new Error(`${paths.length} strokes are more than ${COUNT} pieces`);
+    const share = paths.map((p) => Math.max(1, Math.round((p.len / total) * COUNT)));
+    // Rounding leaves a few pieces over or missing: the longest strokes take them.
+    const byLength = paths.map((p, i) => i).sort((a, b) => paths[b].len - paths[a].len);
+    for (let n = share.reduce((s, k) => s + k, 0), i = 0; n !== COUNT; i++) { const j = byLength[i % byLength.length], d = n < COUNT ? 1 : share[j] > 1 ? -1 : 0; share[j] += d; n += d; }
     const out = [];
-    for (const { pts, w, at, len } of paths) {
-        const k = Math.max(1, Math.round(len / step));
+    paths.forEach(({ pts, w, at, len }, n) => {
+        const k = share[n];
         let j = 1;
         const point = (d) => { while (j < at.length - 1 && at[j] < d) j++; const t = (d - at[j - 1]) / (at[j] - at[j - 1] || 1); return pts[j - 1].map((v, c) => v + (pts[j][c] - v) * t); };
         let a = point(0);
         for (let i = 1; i <= k; i++) { const b = point((len * i) / k); out.push({ s: [...a, ...b], w }); a = b; }
-    }
-    if (out.length > COUNT) throw new Error(`${out.length} pieces are more than ${COUNT}`);
-    // Spare pieces lie unlit on lit ones, spread evenly, and light up when the next figure needs them.
-    const lit = out.length;
-    for (let i = 0; out.length < COUNT; i++) out.push({ ...out[Math.floor(((i * 0.6180339887) % 1) * lit)], w: 0 });
-    return { segs: out, lit, total };
+    });
+    return { segs: out, lit: out.length, total };
 }
 
 function write(id, { segs }) {
-    const E = REACH, key = ({ s }) => Math.floor((((s[1] + s[4]) / 2 + E) / (2 * E)) * 30) * 10 + Math.atan2(s[2] + s[5], s[0] + s[3]);
-    segs.sort((p, q) => key(p) - key(q));
     const buf = Buffer.alloc(COUNT * BYTES);
     segs.forEach(({ s, w }, i) => {
         const o = i * BYTES;

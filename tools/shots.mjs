@@ -31,12 +31,18 @@ try {
         await page.screenshot({ path: rest[0], type: rest[0].endsWith('.webp') ? 'webp' : 'jpeg', quality: 84 });
         console.log(`${rest[0]}: ${await page.title()}`);
     } else if (what === 'fallback') {
-        // A device without a graphics card must end up on the flat page by itself: run with --soft.
+        // A device without a graphics card must end up on the flat page by itself, or keep the reel running: run with --soft.
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction('document.documentElement.classList.contains("ready")', { timeout: 60000 });
         const t0 = Date.now();
-        await page.waitForFunction('!document.documentElement.classList.contains("fly") && document.readyState === "complete"', { timeout: 60000, polling: 500 });
-        console.log(`flat page after ${((Date.now() - t0) / 1000).toFixed(1)} s, button says "${await page.$eval('#mode', (b) => b.textContent)}"`);
+        const flat = await page.waitForFunction('!document.documentElement.classList.contains("fly") && document.readyState === "complete"', { timeout: 25000, polling: 500 }).then(() => true, () => false);
+        if (flat) console.log(`flat page after ${((Date.now() - t0) / 1000).toFixed(1)} s, button says "${await page.$eval('#mode', (b) => b.textContent)}"`);
+        else {
+            // The reel of lines is light: it may keep up even without a graphics card. Then it must run at 18 frames a second or more.
+            const fps = await page.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => { n++; if (performance.now() - t > 4000) ok(n / 4); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+            console.log(`the reel stays, at ${fps.toFixed(0)} frames a second and ${await page.evaluate(() => window.__flight.flight.ratio.toFixed(2))} of the resolution`);
+            if (fps < 18) process.exitCode = 1;
+        }
     } else if (what === 'plain') {
         // The page as a reader without scripts gets it, and the CV as it prints. Needs a built page: --url=...
         mkdirSync('shots', { recursive: true });

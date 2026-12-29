@@ -113,16 +113,14 @@ void main() {
 
     /** Where the figure of a stop stands: beside the text on wide screens, above it on tall ones. */
     place(i) {
-        const n = this.stops.length - 1;
-        if (!this.wide) {
-            // Between the bar at the top and the text: centred there, and no larger than the room.
-            const top = 0.09, free = Math.max(this.free?.[i] ?? 0.45, top + 0.12);
-            return [0, this.half * (1 - (top + free)), Math.min(0.95, (free - top) * this.half * 0.98)];
-        }
-        const reach = Math.min(1.3, this.camera.aspect * 0.72);
-        if (i === 0) return [reach * 0.92, 0.05, 0.92];
-        if (i === n) return [reach * 0.9, 0, 0.9];
-        return [(i % 2 ? 1 : -1) * reach * 0.92, 0, 1];
+        const room = this.room?.[i], [ex, ey] = this.stops[i].extent ?? [0.85, 0.85], H = this.half * 2, W = H * this.camera.aspect;
+        // The last stop is the CV: the figure stays behind the sheet.
+        if (!room) return [W * 0.2, 0, 0.9];
+        // The page says which part of the window the text leaves free. The figure stands in its middle, as large as
+        // fits, but never more than two thirds of the height or half of the width of the window.
+        const w = Math.max(0.05, room.x1 - room.x0) * W, h = Math.max(0.05, room.y1 - room.y0) * H;
+        const fit = Math.min(w / ex, h / ey, (W * (this.wide ? 0.5 : 1)) / ex, (H * 0.66) / ey) / (2 * REACH) * 0.96;
+        return [((room.x0 + room.x1) / 2 - 0.5) * W, (0.5 - (room.y0 + room.y1) / 2) * H, fit];
     }
 
     /** Loads what the reel needs around a stop. */
@@ -166,11 +164,10 @@ void main() {
         const from = this.place(k), to = this.place(k + 1), e = smooth(0.1, 0.9, f);
         const mesh = this.lines.mesh, swell = Math.sin(Math.PI * morph);
         mesh.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(time * 0.6) * 0.02 * face, -FOCUS + swell * 0.35);
-        // On a tall screen the figure shares the height with the text, so nothing grows past its box there.
-        const size = (s) => (this.wide ? s.size ?? 1 : Math.min(s.size ?? 1, 1));
-        mesh.scale.setScalar(mix(from[2] * size(A), to[2] * size(B), e) * (1 + swell * 0.06));
-        // One full turn on the way from stop to stop; for its picture a figure turns to face the viewer.
-        const turn = mix(A.turn ?? -0.45, (B.turn ?? -0.45) + Math.PI * 2, e), whole = Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+        mesh.scale.setScalar(mix(from[2], to[2], e) * (1 + swell * 0.06));
+        // The figures are reliefs, so they swing a little on the way from stop to stop and never show their edge;
+        // for its picture a figure turns to face the viewer.
+        const turn = mix(A.turn ?? -0.45, B.turn ?? -0.45, e) + Math.sin(Math.PI * e) * 0.5, whole = 0;
         mesh.rotation.set(
             (0.1 - this.look.y * 0.2 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e) * face,
             whole + (turn - whole) * face + (Math.sin(time * 0.35) * 0.22 + this.look.x * 0.35 + this.spin) * face, 0);
@@ -193,7 +190,7 @@ void main() {
         }
         // The figure's place in the window, for the page to know when the pointer is on it.
         const c = mesh.position.clone().project(this.camera), px = (window.innerHeight / 2 / this.half) * mesh.scale.x * REACH;
-        this.box = { x: ((c.x + 1) / 2) * window.innerWidth, y: ((1 - c.y) / 2) * window.innerHeight, w: px * (picture?.x ?? 0.8), h: px * (picture?.y ?? 0.8), has: Boolean(picture?.texture) && rest > 0.5 };
+        this.box = { x: ((c.x + 1) / 2) * window.innerWidth, y: ((1 - c.y) / 2) * window.innerHeight, w: px * (here.extent?.[0] ?? 0.85), h: px * (here.extent?.[1] ?? 0.85), has: Boolean(picture?.texture) && rest > 0.5 };
 
         const bg = this.back.material.uniforms;
         bg.uTime.value = time; bg.uTravel.value = P; bg.uTint.value = this.tint.clone().lerp(SLATE, 0.7).multiplyScalar(dim * (1 - 0.7 * this.revealed));

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { COUNT, REACH, BYTES } from './lines-format.js';
 
-// Figures of light lines. Every figure has the same number of segments in a shared order, so one figure turns into
-// the next by moving each segment to its place in the other.
+// Figures of light lines. Every figure is the same number of pieces, one after the other along its lines, so one
+// figure turns into the next by moving each piece to its place in the other.
 const vertex = /* glsl */ `
 attribute vec2 corner;
 attribute vec3 aA0, aA1, aB0, aB1;
@@ -10,21 +10,22 @@ attribute float aAw, aBw;
 uniform float uMorph, uTime, uFade, uBright, uWidth;
 uniform vec2 uRes;
 varying float vSide, vLight, vHot, vWidth;
-float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-void main() {
-    float id = float(gl_InstanceID), r = hash(id), r2 = hash(id + 0.5);
-    vec3 mA = (aA0 + aA1) * 0.5, mB = (aB0 + aB1) * 0.5;
-    // A front that climbs through the figure; each line leaves a little earlier or later.
-    float w = 0.5 + 0.36 * mix(mA.y, mB.y, 0.5) + 0.16 * (r - 0.5);
+// Where a point of the line is on its way from one figure to the next. t is its place along the line, 0 to 1: the
+// change runs through the line from its start, and both ends of two neighbouring pieces get the same answer, so a line
+// stays in one piece while it bends into the next figure.
+vec3 place(vec3 a, vec3 b, float t, out float e, out float fly) {
+    float w = 0.5 + 0.42 * (2.0 * t - 1.0) + 0.07 * sin(t * 40.0);
     float at = mix(-0.3, 1.3, uMorph);
-    float e = 1.0 - smoothstep(at - 0.2, at + 0.2, w);
+    e = 1.0 - smoothstep(at - 0.22, at + 0.22, w);
     e = e * e * (3.0 - 2.0 * e);
-    float fly = sin(3.14159 * e);
-    vec3 dir = mB - mA, side = normalize(cross(dir, vec3(0.0, 1.0, 0.0)) + 1e-4);
-    vec3 off = side * fly * (r2 - 0.5) * 0.5 + vec3(0.0, fly * 0.1, 0.0) + 0.03 * fly * sin(vec3(mA.y, mA.z, mA.x) * 9.0 + uTime * 1.7 + r * 6.3);
-    // In flight a line stretches along its way.
-    vec3 p0 = mix(aA0, aB0, e) * ${REACH.toFixed(3)} + off - dir * fly * 0.03;
-    vec3 p1 = mix(aA1, aB1, e) * ${REACH.toFixed(3)} + off + dir * fly * 0.03;
+    fly = sin(3.14159 * e);
+    vec3 loop = vec3(sin(t * 37.0 + uTime * 0.5), 0.6 * sin(t * 23.0 + 1.3) + 0.25, cos(t * 31.0 + uTime * 0.4));
+    return mix(a, b, e) * ${REACH.toFixed(3)} + loop * fly * 0.26;
+}
+void main() {
+    float id = float(gl_InstanceID), e, fly, e1, fly1;
+    vec3 p0 = place(aA0, aB0, id / ${COUNT.toFixed(1)}, e, fly);
+    vec3 p1 = place(aA1, aB1, (id + 1.0) / ${COUNT.toFixed(1)}, e1, fly1);
 
     vec4 v0 = modelViewMatrix * vec4(p0, 1.0), v1 = modelViewMatrix * vec4(p1, 1.0);
     vec4 c0 = projectionMatrix * v0, c1 = projectionMatrix * v1;
@@ -36,11 +37,10 @@ void main() {
     gl_Position = c;
 
     float strength = mix(aAw, aBw, e);
-    // A pulse of light that runs through the figure, in the shared order of the pieces.
-    float run = pow(max(0.0, sin(id * 0.021 - uTime * 1.6)), 24.0);
+    // Pulses of light run along the lines.
+    float run = pow(max(0.0, sin(id * 0.012 - uTime * 1.3)), 30.0);
     vHot = run * 0.8 + fly * 0.25;
-    // In flight the pieces cross each other, so each one gives less light.
-    vLight = strength * (0.82 + 0.5 * run) * mix(1.0, 0.45, fly) * uFade * uBright;
+    vLight = strength * (0.82 + 0.5 * run) * mix(1.0, 0.7, fly) * uFade * uBright;
     vSide = corner.y; vWidth = uWidth;
 }`;
 

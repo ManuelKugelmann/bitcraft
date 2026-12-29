@@ -124,7 +124,7 @@ async function start() {
         lay();
         flight.reveal = hovering || pinned;
         // Behind the CV sheet the scene dims, and rests once it is covered.
-        const over = clamp((scrollY - tops.at(-1) + innerHeight * 0.15) / (innerHeight * 0.6));
+        const over = clamp((scrollY - tops.at(-1) + innerHeight * 0.5) / (innerHeight * 0.55));
         if (over < 1 || !flight.rested) flight.render(p, now / 1000, dt, 1 - over * 0.85);
         flight.rested = over >= 1;
         requestAnimationFrame(frame);

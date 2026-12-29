@@ -33,3 +33,9 @@ npm run shots -- page 0 --size=1200x630 --out=public/og.jpg   # the link preview
 ```
 
 Fonts: Bodoni Moda, IBM Plex Sans and IBM Plex Mono (SIL Open Font License), served from this site.
+
+## Picture credits
+
+- `public/img/autostadt.webp`: car tower at the Autostadt, Wolfsburg. Photo by Triple-green, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ausliefert%C3%BCrme_(37289468880).jpg); cropped and scaled, and offered here under the same licence.
+- `public/img/setalight.webp`: set.a.light 3D, version 2.5, from the [press material](https://www.elixxier.com/en/press/) of elixxier Software GmbH; cropped and scaled.
+

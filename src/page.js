@@ -14,7 +14,7 @@ const station = (s, i, base) => `
     <h2 class="lod" style="--at:.05">${esc(s.title)}</h2>
     <p class="lead lod" style="--at:.3">${esc(s.lead)}</p>
     <ul class="points">${s.points.map((p, j) => `<li class="lod" style="--at:${(0.46 + j * 0.09).toFixed(2)}">${esc(p)}</li>`).join('')}</ul>
-    ${s.image ? `<figure class="lod" style="--at:.62"><img src="${base}img/${s.image.src}" alt="${esc(s.image.alt)}" loading="lazy"></figure>` : ''}
+    ${s.image ? `<figure class="lod" style="--at:.62"><img src="${base}img/${s.image.src}" alt="${esc(s.image.alt)}" loading="lazy">${s.image.credit ? `<figcaption><a href="${s.image.source}" rel="noopener">${esc(s.image.credit)}</a></figcaption>` : ''}</figure>` : ''}
     <p class="tags lod" style="--at:.74">${s.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
     ${s.links ? `<p class="links lod" style="--at:.8">${s.links.map(link).join('')}</p>` : ''}
     <p class="next lod" style="--at:.86">Next <a href="#${next(i).id}">${esc(next(i).title)}</a></p>

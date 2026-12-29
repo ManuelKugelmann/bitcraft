@@ -234,7 +234,9 @@ void main() {
         const from = this.place(k), to = this.place(k + 1), e = smooth(0.1, 0.9, f);
         const mesh = this.sculpture.mesh, swell = Math.sin(Math.PI * morph);
         mesh.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(time * 0.6) * 0.02, -FOCUS + swell * 0.35);
-        mesh.scale.setScalar(mix(from[2] * (A.size ?? 1), to[2] * (B.size ?? 1), e) * (1 + swell * 0.06));
+        // On a tall screen the object shares the height with the text, so nothing grows past its box there.
+        const size = (s) => (this.wide ? s.size ?? 1 : Math.min(s.size ?? 1, 0.9));
+        mesh.scale.setScalar(mix(from[2] * size(A), to[2] * size(B), e) * (1 + swell * 0.06));
         const ya = A.turn ?? -0.45, yb = (B.turn ?? -0.45) + Math.PI * 2;
         mesh.rotation.set(0.2 - this.look.y * 0.22 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e, mix(ya, yb, e) + Math.sin(time * 0.35) * 0.3 + this.look.x * 0.4 + this.spin, 0);
         mesh.updateMatrixWorld();

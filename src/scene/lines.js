@@ -38,7 +38,8 @@ void main() {
     // Lines on the far side of the object stay faint, so that the figure reads as a solid.
     vec3 n = mix(aAn, aBn, e);
     float facing = dot(normalize(normalMatrix * n + 1e-5), normalize(-mix(v0.xyz, v1.xyz, 0.5)));
-    float front = mix(0.1, 1.0, smoothstep(-0.2, 0.35, facing));
+    // A line without a direction shows from all sides.
+    float front = mix(1.0, mix(0.1, 1.0, smoothstep(-0.2, 0.35, facing)), step(0.1, length(n)));
     front = mix(front, 0.75, fly);
     float strength = mix(aAw, aBw, e);
     // Light that runs along the lines, in their shared order.

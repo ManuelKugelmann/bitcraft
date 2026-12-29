@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { sculptures } from './sculptures.mjs';
+import { drawn } from './drawn.mjs';
 import { COUNT, REACH, BYTES } from '../src/scene/lines-format.js';
 
 const want = process.argv.slice(2), ids = Object.keys(sculptures).filter((id) => !want.length || want.includes(id));
@@ -38,7 +39,44 @@ function contours(d, axis, count, res) {
     return out;
 }
 
+/** Cuts the strokes of a drawn figure into COUNT pieces of about the same length. */
+function pieces(strokes) {
+    const edges = [];
+    for (const { pts, w, n } of strokes) for (let i = 1; i < pts.length; i++) edges.push({ a: pts[i - 1], b: pts[i], w, n, len: Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]) });
+    if (edges.length > COUNT) throw new Error(`${edges.length} edges are more than ${COUNT} lines`);
+    const count = (l) => edges.reduce((s, e) => s + Math.max(1, Math.round(e.len / l)), 0);
+    let lo = 1e-4, hi = 1;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (count(mid) > COUNT) lo = mid; else hi = mid; }
+    const out = [];
+    for (const e of edges) {
+        const k = Math.max(1, Math.round(e.len / hi)), at = (t) => e.a.map((v, j) => v + (e.b[j] - v) * t);
+        for (let i = 0; i < k; i++) {
+            const s = [...at(i / k), ...at((i + 1) / k)], m = at((i + 0.5) / k), n = typeof e.n === 'function' ? e.n(m) : e.n || [0, 0, 0], l = Math.hypot(...n) || 1;
+            out.push({ s, w: e.w, n: n.map((v) => v / l) });
+        }
+    }
+    // The few that are missing repeat a line, unlit.
+    for (let i = 0; out.length < COUNT; i += 7) out.push({ ...out[i % out.length], w: 0 });
+    return out;
+}
+
+function write(id, segs) {
+    const key = ({ s }) => Math.floor(((s[1] + s[4]) / 2 + E) / (2 * E) * 30) * 10 + Math.atan2(s[2] + s[5], s[0] + s[3]);
+    segs.sort((p, q) => key(p) - key(q));
+    const buf = Buffer.alloc(COUNT * BYTES);
+    segs.forEach(({ s, w, n }, i) => {
+        const o = i * BYTES;
+        for (let k = 0; k < 6; k++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, s[k] / REACH)) * 32767), o + k * 2);
+        for (let k = 0; k < 3; k++) buf.writeInt8(Math.round(n[k] * 127), o + 12 + k);
+        buf.writeUInt8(Math.round(255 * w), o + 15);
+    });
+    const zip = gzipSync(buf, { level: 9 });
+    writeFileSync(`public/lines/${id}.lin`, zip);
+    return zip.length;
+}
+
 function figure(id) {
+    if (drawn[id]) return write(id, pieces(drawn[id]()));
     const { d, mat } = solid(sculptures[id]());
     let segs = [];
     // More planes until the figure has enough lines to choose from.

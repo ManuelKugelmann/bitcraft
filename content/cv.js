@@ -128,24 +128,26 @@ export const stations = [
     },
     {
         id: 'vending',
-        short: 'Vending machines',
-        object: 'Vending machine',
-        title: 'Vending, payment and fleet management',
+        short: 'Coffee stations',
+        object: 'Self-service coffee station',
+        title: 'Coffee stations, payment and fleet management',
         years: '2020 – 2023',
         client: 'iovent GmbH',
         role: 'Full-stack developer',
         lead: 'One system from the coin slot to the fleet dashboard.',
         points: [
+            'iovent builds self-service coffee stations and the cloud platform that runs them.',
             'Software on the machine: embedded Linux and the hardware interface.',
             'Payment, back end and web front end for running a whole fleet.'
         ],
         tags: ['C#', 'ASP.NET Core', 'MongoDB', 'Angular', 'Embedded Linux'],
+        links: [{ label: 'iovent', href: 'https://www.iovent.net/' }],
         accent: '#ee8b6b'
     },
     {
         id: 'wheel',
-        short: 'Automotive plugins',
-        object: 'Steering wheel',
+        short: 'Driving simulation',
+        object: 'Driving simulator',
         title: 'Automotive simulation plugins',
         years: '2017 – 2020',
         client: 'Usaneers GmbH, for BMW and VW',
@@ -157,6 +159,11 @@ export const stations = [
             'SOME/IP plugin, packet sniffer and dissector for in-car network traffic.'
         ],
         tags: ['C++', 'C#', 'Unity', 'Unreal Engine', 'protobuf', 'SOME/IP', 'OpenGL', 'DirectX'],
+        links: [
+            { label: 'Usaneers', href: 'https://www.usaneers.de/' },
+            { label: 'Ramses', href: 'https://github.com/bmwcarit/ramses' },
+            { label: 'Open Simulation Interface', href: 'https://www.asam.net/standards/detail/osi/' }
+        ],
         accent: '#9db4d6'
     },
     {
@@ -194,7 +201,7 @@ export const stations = [
     },
     {
         id: 'softbox',
-        object: 'Studio softbox',
+        object: 'Photo studio',
         title: 'set.a.light 3D',
         years: '2011 – 2013',
         client: 'elixxier Software GmbH',
@@ -206,6 +213,11 @@ export const stations = [
             'Scene editor, content tools, licensing, installer and updater.'
         ],
         tags: ['Unity', 'C#', 'PBR', 'Photometry', 'Windows', 'macOS'],
+        links: [{ label: 'set.a.light 3D', href: 'https://www.elixxier.com/en/set-a-light-3d/' }],
+        image: {
+            src: 'setalight.webp', alt: 'A virtual studio in set.a.light 3D: a camera on a tripod and an octagonal softbox pointed at a seated model',
+            credit: 'set.a.light 3D, version 2.5. Image: elixxier Software GmbH, press material', source: 'https://www.elixxier.com/en/press/'
+        },
         accent: '#ffe6b8'
     },
     {
@@ -243,18 +255,24 @@ export const stations = [
     {
         id: 'parking',
         short: 'Automatic parking',
-        object: 'Car park tower',
+        object: 'Car tower',
         title: 'Sensors for automatic parking',
         years: '2001 – 2024',
         client: 'PALIS and Parking Technologies GmbH',
         role: 'Solo developer',
         lead: 'Measuring and positioning inside car parks that park the car for you.',
         points: [
+            'PALIS makes fully automatic car parks. Its best-known system runs inside the car towers of the Volkswagen Autostadt in Wolfsburg.',
             'Linux-based measuring and positioning system for automatic car parks.',
             'Sensor preprocessing and administration tools.',
             'Extended and kept current over more than two decades.'
         ],
         tags: ['C++', 'Qt', 'Linux', 'Sensors', 'Industrial automation'],
+        links: [{ label: 'PALIS', href: 'https://www.palis.de/' }],
+        image: {
+            src: 'autostadt.webp', alt: 'Glass facade of a car tower at the Autostadt in Wolfsburg',
+            credit: 'Car tower at the Autostadt, Wolfsburg. Photo: Triple-green, CC BY-SA 2.0, cropped', source: 'https://commons.wikimedia.org/wiki/File:Ausliefert%C3%BCrme_(37289468880).jpg'
+        },
         accent: '#e8604a'
     },
     {

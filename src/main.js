@@ -8,6 +8,7 @@ import { stations } from '../content/cv.js';
 import { VIEWS } from './scene/views.js';
 
 const root = document.documentElement, base = import.meta.env.BASE_URL, query = new URLSearchParams(location.search);
+const ink = document.createRange();
 const $ = (s) => document.querySelector(s), clamp = (v) => Math.min(1, Math.max(0, v));
 
 $('#build').textContent = `${base.endsWith('/dev/') ? 'Dev ' : ''}${__BUILD__}`;
@@ -74,13 +75,14 @@ async function start() {
         const el = panels[Math.round(p)], near = el ? clamp(1 - Math.abs(p - Math.round(p)) / 0.42) : 0;
         flight.avoid = null;
         if (near > 0.15) {
-            const box = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity, k: clamp((near - 0.15) / 0.3) };
+            // Line by line, the ink and not the block: a short line leaves the rest of its width to the bubbles.
+            const lines = [];
             for (const part of el.children) {
-                const q = part.getBoundingClientRect();
-                if (!q.height) continue;
-                box.l = Math.min(box.l, q.left); box.t = Math.min(box.t, q.top); box.r = Math.max(box.r, q.right); box.b = Math.max(box.b, q.bottom);
+                if (getComputedStyle(part).opacity < 0.3) continue;
+                ink.selectNodeContents(part);
+                for (const q of part.matches('img, figure') ? [part.getBoundingClientRect()] : ink.getClientRects()) if (q.height && q.width) lines.push(q);
             }
-            if (box.b > box.t) flight.avoid = box;
+            if (lines.length) flight.avoid = { lines, k: clamp((near - 0.15) / 0.3) };
         }
         const now = Math.round(p) - 1;
         if (now !== active) { active = now; rail.forEach((a, i) => a.classList.toggle('on', i === now)); root.classList.toggle('at-cv', now >= stations.length); }
@@ -120,9 +122,10 @@ async function start() {
         if (!drag) return;
         const dx = (e.clientX - drag.x) * (7 / innerWidth), dt = Math.max(4, e.timeStamp - drag.t) / 1000;
         flight.spin += dx; flight.spinV = flight.spinV * 0.6 + (dx / dt) * 0.4; dragged += Math.abs(e.clientX - drag.x);
+        if (dragged > 8) root.classList.add('turning');
         drag = { x: e.clientX, t: e.timeStamp };
     });
-    const drop = () => { drag = null; flight.dragging = false; };
+    const drop = () => { drag = null; flight.dragging = false; root.classList.remove('turning'); };
     addEventListener('pointerup', drop);
     addEventListener('pointercancel', drop);
     addEventListener('click', (e) => {

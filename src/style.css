@@ -79,7 +79,8 @@ h1 { font-size: clamp(3.2rem, 8.4vw, 8.4rem); line-height: .92; letter-spacing: 
 /* The flight: canvas behind, one tall section per stop, panels held in place */
 @media screen {
     /* Type follows the height of the window, so that a panel fits a small laptop as well as a large screen. */
-    html.fly { font-size: clamp(13.5px, 1.9vh + 0.2vw, 17px); touch-action: pan-y; }
+    html.fly { font-size: clamp(84%, 1.9vh + 0.2vw, 106%); touch-action: pan-y pinch-zoom; }
+    html.turning { user-select: none; cursor: grabbing; }
     .fly #scene { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; opacity: 0; transition: opacity 1.4s ease; }
     .fly.ready #scene { opacity: 1; }
     .fly .bar { position: fixed; }
@@ -125,7 +126,7 @@ h1 { font-size: clamp(3.2rem, 8.4vw, 8.4rem); line-height: .92; letter-spacing: 
 
 @media (max-width: 40rem) {
     html { font-size: 16px; }
-    html.fly { font-size: 16px; }
+    html.fly { font-size: 100%; }
     .bar { padding: .9rem 1.2rem; }
     .bar nav a[href='#cornell'] { display: none; }
     .rows li { grid-template-columns: 1fr; }

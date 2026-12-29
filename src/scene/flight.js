@@ -105,7 +105,7 @@ export class Flight {
         this.hover = -1;
         // Dragging turns the object; it runs on and comes back by itself.
         this.spin = 0; this.spinV = 0; this.dragging = false;
-        /** The text that is on show, as a window rectangle with a strength k; bubbles fade where they would cover it. */
+        /** The text that is on show, as window rectangles `lines` with a strength k; bubbles fade where they would cover it. */
         this.avoid = null;
 
         this.back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
@@ -209,7 +209,8 @@ void main() {
     render(p, time, dt, dim = 1) {
         const n = this.stops.length - 1, k = Math.min(Math.floor(p), n - 1), f = p - k;
         const P = k + smooth(0.12, 0.92, f), morph = smooth(0.2, 0.84, f);
-        if (k !== this.stop) { this.stop = k; this.prepare(f > 0.5 ? k + 1 : k).catch(() => {}); }
+        const want = f > 0.5 ? k + 1 : k;
+        if (k !== this.stop || ((this.shown ?? 0) < 0.02 && time > (this.again ?? 0))) { this.stop = k; this.again = time + 2.5; this.prepare(want).catch(() => {}); }
         const A = this.stops[k], B = this.stops[k + 1];
         this.look.lerp(this.pointer, 1 - Math.exp(-dt * 4));
         if (!this.dragging) {
@@ -284,12 +285,11 @@ void main() {
         const sx = ((s.x + 1) / 2) * window.innerWidth, sy = ((1 - s.y) / 2) * h, r = px(size), lw = px(wide * 0.36), lb = sy + r + px(wide * 0.27);
         let covers = 0;
         if (a && rel > 0.45) {
-            const ballOn = sx + r > a.l - m && sx - r < a.r + m && sy + r > a.t - m && sy - r < a.b + m;
-            const titleOn = named > 0.05 && sx + lw > a.l - m && sx - lw < a.r + m && lb > a.t - m && sy + r < a.b + m;
-            covers = ballOn || titleOn ? a.k : 0;
+            const half = named > 0.05 ? Math.max(r, lw) : r, low = named > 0.05 ? lb : sy + r;
+            for (const q of a.lines) if (sx + half > q.left - m && sx - half < q.right + m && low > q.top - m && sy - r < q.bottom + m) { covers = a.k; break; }
         }
         b.hide = mix(b.hide ?? 0, covers, 1 - Math.exp(-dt * 8));
-        u.uAlpha.value = fog * arrive * dim * (1 - 0.92 * b.hide);
+        u.uAlpha.value = fog * arrive * dim * (1 - b.hide);
         label.material.opacity = named * dim * (1 - b.hide);
         b.screen = { x: sx, y: sy, r: rel > 0.5 && rel < 4.6 && b.hide < 0.5 ? r : 0, rel };
     }

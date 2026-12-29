@@ -169,18 +169,23 @@ export class Sculpture {
     /** Loads a sculpture once; resolves when its texture is ready. */
     load(id) {
         if (!this.volumes.has(id)) {
-            const entry = { texture: null };
+            const entry = { texture: null, tries: 0, ask: { id, url: new URL(`${this.base}vol/${id}.vol`, location.href).href } };
             entry.ready = new Promise((ok, fail) => { entry.ok = ok; entry.fail = fail; });
             entry.ready.catch(() => {});
             this.volumes.set(id, entry);
-            this.worker.postMessage({ id, url: new URL(`${this.base}vol/${id}.vol`, location.href).href });
+            this.worker.postMessage(entry.ask);
         }
         return this.volumes.get(id).ready;
     }
 
     arrived({ id, data, halo, error }) {
         const entry = this.volumes.get(id);
-        if (error) { console.error(error); entry.fail(new Error(error)); return; }
+        if (!entry) return;
+        if (error) {
+            // A download that failed is tried again; after that the entry goes, so that a later visit to the stop asks anew.
+            if (++entry.tries < 3) { setTimeout(() => this.volumes.get(id) === entry && this.worker.postMessage(entry.ask), 600 * entry.tries); return; }
+            console.error(error); this.volumes.delete(id); entry.fail(new Error(error)); return;
+        }
         const t = new THREE.Data3DTexture(data, N, N, N);
         Object.assign(t, { format: THREE.RGFormat, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, unpackAlignment: 1, needsUpdate: true });
         entry.texture = t;

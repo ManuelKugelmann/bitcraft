@@ -6,8 +6,9 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const FOCUS = 5.2;
 // Where bubbles wait around the object, in fractions of the half window.
-const WIDE = [[-0.37, 0.62], [0.36, -0.5], [0.33, 0.66], [-0.4, -0.5], [0.02, 0.8]];
-const TALL = [[-0.66, 0.3], [0.64, -0.12], [0.64, 0.32], [-0.66, -0.14], [0, 0.42]];
+// Four places at the corners of the object; the next four projects wait there, later ones gather behind it.
+const WIDE = [[0.37, 0.7], [-0.37, -0.5], [-0.37, 0.7], [0.37, -0.5]];
+const TALL = [[-0.7, 0.33], [0.7, -0.33], [0.7, 0.33], [-0.7, -0.33]];
 
 const quadVertex = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 
@@ -74,8 +75,9 @@ function wrap(g, text, width) {
 
 const labelTexture = (s) => textTexture((g, w) => {
     g.textAlign = 'center'; g.fillStyle = '#f3ead9';
+    g.shadowColor = 'rgba(0, 0, 0, .85)'; g.shadowBlur = 12;
     g.font = '500 58px "Bodoni Moda Variable", serif';
-    const lines = wrap(g, s.title, w - 40).slice(0, 2);
+    const lines = wrap(g, s.short || s.title, 440).slice(0, 2);
     lines.forEach((l, i) => g.fillText(l, w / 2, 62 + i * 62));
     g.fillStyle = s.accent; g.font = '400 30px "IBM Plex Mono", monospace';
     g.fillText(s.years, w / 2, 62 + lines.length * 62 - 12);
@@ -185,7 +187,7 @@ void main() {
         const n = this.stops.length - 1;
         if (!this.wide) return [0, i === 0 ? 0.55 : 0.92, i === 0 || i === n ? 0.95 : 0.82];
         const reach = Math.min(1.3, this.camera.aspect * 0.72);
-        if (i === 0) return [reach * 1.02, 0.05, 0.92];
+        if (i === 0) return [reach * 0.92, 0.05, 0.92];
         if (i === n) return [reach * 0.9, 0, 0.9];
         return [(i % 2 ? 1 : -1) * reach * 0.92, 0, 1];
     }
@@ -226,15 +228,17 @@ void main() {
         u.uFade.value = this.shown; u.uBright.value = dim;
 
         this.side = (mesh.position.x / FOCUS) / (Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
-        this.lift = this.wide ? 0.04 : 0.5;
+        this.lift = mesh.position.y / FOCUS / Math.tan((this.camera.fov * Math.PI) / 360);
         for (const b of this.bubbles) if (b) this.placeBubble(b, b.i - P, time, dt, dim);
         this.years.forEach((m, i) => {
             if (!m) return;
-            const rel = i - P, z = -(4.6 + rel * 7.5);
-            m.visible = z < -0.6 && rel < 3.2;
+            // Behind its own object, never behind the text.
+            const rel = i - P, z = -(4.6 + rel * 7.5) - 3.4, [fx, fy] = this.place(i), out = -z / FOCUS;
+            m.visible = rel > -0.6 && rel < 1.1;
             if (!m.visible) return;
-            m.position.set((i % 2 ? -1 : 1) * (this.wide ? 1.7 : 0.4), 1.15 + 0.35 * Math.sin(i * 2.3), z - 3.4);
-            m.material.opacity = 0.34 * dim * smooth(3.2, 1.2, rel) * smooth(-0.95, -0.35, rel);
+            m.scale.setScalar(this.wide ? 0.72 : 0.48);
+            m.position.set(fx * out, fy * out + (this.wide ? 0.72 + 0.2 * Math.sin(i * 2.3) : 0.5), z);
+            m.material.opacity = 0.3 * dim * smooth(1.1, 0.35, rel) * smooth(-0.6, -0.15, rel);
         });
 
         const bg = this.back.material.uniforms;
@@ -253,21 +257,21 @@ void main() {
         // Five places around the object, so that neighbours never meet and the text stays free. From there each bubble
         // closes in on the spot where its own object will stand.
         const [fx, fy, fs] = this.place(i), away = smooth(0.0, 0.9, rel), depth = FOCUS + rel * 3.1;
-        const half = depth * Math.tan((this.camera.fov * Math.PI) / 360), slot = (this.wide ? WIDE : TALL)[i % 5], close = mix(1, 0.72, clamp((rel - 1) / 6));
+        const half = depth * Math.tan((this.camera.fov * Math.PI) / 360), slot = (this.wide ? WIDE : TALL)[i % 4], close = mix(1, 0.2, smooth(3.7, 7, rel));
         const x = mix(fx, (this.side + slot[0] * close) * half * this.camera.aspect, away), y = mix(fy, (this.lift + slot[1] * close) * half, away);
         const bob = Math.sin(time * 0.5 + i * 1.7) * 0.05 * away;
         b.hover = mix(b.hover, this.hover === i ? 1 : 0, 1 - Math.exp(-dt * 9));
-        const size = mix(1.28 * fs, this.wide ? 0.62 : 0.5, smooth(0.05, 0.85, rel)) * (1 + 0.09 * b.hover);
+        const size = mix(1.28 * fs, this.wide ? 0.48 : 0.3, smooth(0.05, 0.85, rel)) * (1 + 0.09 * b.hover);
         ball.position.set(x, y + bob, -depth); ball.scale.setScalar(size); ball.quaternion.copy(this.camera.quaternion);
         ball.renderOrder = 20 - rel;
         const fog = smooth(9, 3.5, rel), arrive = smooth(0.03, 0.3, rel);
         u.uAlpha.value = fog * arrive * dim; u.uHover.value = b.hover; u.uOpen.value = smooth(0.8, 0.42, rel);
-        const wide = Math.max(1.55, depth * 0.2) * (1 + 0.05 * b.hover);
+        const wide = depth * (this.wide ? mix(0.2, 0.16, clamp((rel - 1) / 3)) : 0.15) * (1 + 0.05 * b.hover);
         label.scale.setScalar(wide); label.quaternion.copy(this.camera.quaternion);
-        label.position.set(x, y + bob - size - wide * 0.155, -depth); label.renderOrder = ball.renderOrder + 0.5;
-        label.material.opacity = smooth(5.5, 3.2, rel) * smooth(0.62, 0.95, rel) * dim;
+        label.position.set(x, y + bob - size - wide * 0.155, -depth); label.renderOrder = 70 - rel;
+        label.material.opacity = (this.wide ? smooth(4.6, 3.9, rel) * smooth(0.62, 0.95, rel) * dim : 0);
         const s = ball.position.clone().project(this.camera), h = window.innerHeight;
-        b.screen = { x: ((s.x + 1) / 2) * window.innerWidth, y: ((1 - s.y) / 2) * h, r: rel > 0.5 && rel < 6 ? (size / depth / Math.tan((this.camera.fov * Math.PI) / 360)) * (h / 2) : 0, rel };
+        b.screen = { x: ((s.x + 1) / 2) * window.innerWidth, y: ((1 - s.y) / 2) * h, r: rel > 0.5 && rel < 4.6 ? (size / depth / Math.tan((this.camera.fov * Math.PI) / 360)) * (h / 2) : 0, rel };
     }
 
     /** The bubble under a point of the window, nearest first; -1 for none. */

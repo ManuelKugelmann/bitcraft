@@ -178,8 +178,8 @@ function softbox() {
     const legs = range(3).map((i) => { const a = (i / 3) * 2 * PI + 0.5; return limb([0, -0.5, 0], [cos(a) * 0.52, -0.94, sin(a) * 0.52], 0.032, 0.026); });
     return [
         [aim(hood), LACQUER],
-        [aim(cut(at(box(0.79, 0.55, 0.055, 0.02), 0, 0, 0.3), box(0.715, 0.475, 1))), GOLD],
-        [aim(at(box(0.735, 0.495, 0.02), 0, 0, 0.275)), GLOW],
+        [aim(cut(at(box(0.79, 0.55, 0.085, 0.02), 0, 0, 0.3), box(0.715, 0.475, 1))), GOLD],
+        [aim(at(box(0.725, 0.485, 0.04), 0, 0, 0.335)), GLOW],
         [aim(at(cylZ(0.17, 0.2, 0.03), 0, 0, -0.56)), LACQUER],
         [aim(at(torusZ(0.18, 0.03), 0, 0, -0.44)), GOLD],
         [limb([0, 0.2, -0.25], [0, -0.9, 0], 0.036), GOLD],

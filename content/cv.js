@@ -22,7 +22,8 @@ export const person = {
     imprint: 'https://bitcraft.org/imprint/'
 };
 
-// Stations of the flight, newest first. `id` names the sculpture (tools/sculptures.mjs) and its thumbnail.
+// Stations of the flight, newest first. `id` names the sculpture (tools/sculptures.mjs) and its thumbnail;
+// `short` is the title on the distant bubble where the full one is too long.
 export const stations = [
     {
         id: 'cornell',
@@ -85,6 +86,7 @@ export const stations = [
     },
     {
         id: 'robot',
+        short: 'BitBot',
         object: 'Robot head',
         title: 'BitBot and MinMCPSharp',
         years: '2025 – 2026',
@@ -104,6 +106,7 @@ export const stations = [
     },
     {
         id: 'vending',
+        short: 'Vending machines',
         object: 'Vending machine',
         title: 'Vending, payment and fleet management',
         years: '2020 – 2023',
@@ -119,6 +122,7 @@ export const stations = [
     },
     {
         id: 'wheel',
+        short: 'Automotive plugins',
         object: 'Steering wheel',
         title: 'Automotive simulation plugins',
         years: '2017 – 2020',
@@ -151,6 +155,7 @@ export const stations = [
     },
     {
         id: 'book',
+        short: 'tigerbooks',
         object: 'Pop-up book',
         title: 'tigerbooks and TigerCreate',
         years: '2013 – 2016',
@@ -183,6 +188,7 @@ export const stations = [
     },
     {
         id: 'ship',
+        short: 'Real-time MMOs',
         object: 'Star fighter',
         title: 'Persistent real-time MMOs',
         years: '2009 – 2011',
@@ -198,6 +204,7 @@ export const stations = [
     },
     {
         id: 'walker',
+        short: 'Pedestrian models',
         object: 'Pedestrian',
         title: 'Generative pedestrian models',
         years: '2007',
@@ -213,6 +220,7 @@ export const stations = [
     },
     {
         id: 'parking',
+        short: 'Automatic parking',
         object: 'Car park tower',
         title: 'Sensors for automatic parking',
         years: '2001 – 2024',
@@ -229,6 +237,7 @@ export const stations = [
     },
     {
         id: 'probe',
+        short: 'Neural-net probe',
         object: 'Space probe',
         title: 'A probe steered by a neural net',
         years: '1998 – 2000',
@@ -244,6 +253,7 @@ export const stations = [
     },
     {
         id: 'crt',
+        short: 'Quake mods',
         object: 'CRT monitor',
         title: 'Quake, then and now',
         years: '1996 – 1998, 2025',
@@ -260,6 +270,7 @@ export const stations = [
     },
     {
         id: 'turtle',
+        short: 'Logo turtle',
         object: 'Logo turtle',
         title: 'Forward 100, right 90',
         years: '1991',

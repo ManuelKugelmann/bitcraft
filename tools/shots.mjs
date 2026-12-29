@@ -32,6 +32,7 @@ try {
         if (problems.length) console.log([...new Set(problems)].join('\n'));
         process.exit(0);
     }
+    const t0 = Date.now();
     await page.goto(`${url}?fly`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: 45000 });
     console.log(`ready after ${Date.now() - t0} ms on ${await page.evaluate(() => { const g = window.__flight.flight.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; })}`);

@@ -31,17 +31,23 @@ float front(vec3 p) {
 
 vec2 field(vec3 p) {
     vec3 q = p / (2.0 * E) + 0.5;
-    if (uMorph <= 0.001) return texture(uA, q).rg;
-    if (uMorph >= 0.999) return texture(uB, q).rg;
-    float t = front(p), melt = 4.0 * t * (1.0 - t), all = sin(3.14159 * uMorph);
-    vec2 m = mix(texture(uA, q).rg, texture(uB, q).rg, t);
-    float ripple = sin(p.x * 9.0 + uTime * 1.7) * sin(p.y * 8.0 - uTime * 1.3) * sin(p.z * 9.0 + uTime);
-    m.x -= melt * (0.035 + 0.03 * ripple);
-    // A molten core keeps mass in the middle while thin parts dissolve.
-    float core = length(p * vec3(1.0, 0.85, 1.0)) - 0.52 * all + 0.07 * ripple;
-    float k = 0.22 * all + 0.001, h = max(k - abs(m.x - core), 0.0) / k;
-    float c = clamp(0.5 + 0.5 * (m.x - core) / k, 0.0, 1.0);
-    return vec2(min(m.x, core) - h * h * k * 0.25, mix(m.y, 0.5, c * all));
+    vec2 r = texture(uA, q).rg;
+    if (uMorph > 0.001) {
+        vec2 b = texture(uB, q).rg;
+        if (uMorph < 0.999) {
+            float t = front(p), melt = 4.0 * t * (1.0 - t), all = sin(3.14159 * uMorph);
+            vec2 m = mix(r, b, t);
+            float ripple = sin(p.x * 9.0 + uTime * 1.7) * sin(p.y * 8.0 - uTime * 1.3) * sin(p.z * 9.0 + uTime);
+            m.x -= melt * (0.035 + 0.03 * ripple);
+            // A molten core keeps mass in the middle while thin parts dissolve.
+            float core = length(p * vec3(1.0, 0.85, 1.0)) - 0.36 * all + 0.06 * ripple;
+            float k = 0.18 * all + 0.001, h = max(k - abs(m.x - core), 0.0) / k;
+            float c = clamp(0.5 + 0.5 * (m.x - core) / k, 0.0, 1.0);
+            b = vec2(min(m.x, core) - h * h * k * 0.25, mix(m.y, 0.5, c * all));
+        }
+        r = b;
+    }
+    return r;
 }
 
 float halo(vec3 p) {

@@ -1,6 +1,7 @@
 // Pictures of the page in the installed Chrome.
 //   node tools/shots.mjs thumbs [id ...]     thumbnails of the sculptures -> public/thumbs
 //   node tools/shots.mjs page 0 1 1.5 ...    the flight at these stops -> shots/ (--tall for a phone, --url=... for a deployed page)
+//   node tools/shots.mjs plain --url=...     the page without scripts and the printed CV -> shots/plain.jpg, shots/cv.pdf
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 import { mkdirSync } from 'node:fs';
@@ -19,7 +20,18 @@ try {
     page.on('pageerror', (e) => problems.push(String(e)));
     page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
     await page.setViewport(what === 'thumbs' ? { width: 1024, height: 1024 } : tall ? { width: 412, height: 860, deviceScaleFactor: 2 } : { width: 1600, height: 900 });
-    const t0 = Date.now();
+    if (what === 'plain') {
+        // The page as a reader without scripts gets it, and the CV as it prints. Needs a built page: --url=...
+        mkdirSync('shots', { recursive: true });
+        await page.setJavaScriptEnabled(false);
+        await page.setViewport({ width: 1280, height: 900 });
+        await page.goto(url, { waitUntil: 'networkidle0' });
+        await page.screenshot({ path: 'shots/plain.jpg', type: 'jpeg', quality: 80, fullPage: true });
+        await page.pdf({ path: 'shots/cv.pdf', format: 'A4' });
+        console.log('plain page and CV written');
+        if (problems.length) console.log([...new Set(problems)].join('\n'));
+        process.exit(0);
+    }
     await page.goto(`${url}?fly`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: 45000 });
     console.log(`ready after ${Date.now() - t0} ms on ${await page.evaluate(() => { const g = window.__flight.flight.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; })}`);

@@ -90,8 +90,8 @@ export const stations = [
             { label: 'Open Simulation Interface', href: 'https://www.asam.net/standards/detail/osi/' }
         ],
         image: {
-            src: 'wheel.webp', alt: 'From the driver’s seat of a driving simulator: a tree-lined road on the screen beyond the windscreen',
-            credit: 'Picture: Usaneers GmbH', source: 'https://www.usaneers.de/wp-content/uploads/2023/08/Simulatoren-VR-Ansicht.jpg'
+            src: 'wheel.webp', alt: 'The driver’s view in a driving simulation: steering wheel and dashboard, a motorway and mountains beyond the windscreen',
+            credit: 'Picture: Usaneers GmbH, 2017', source: 'https://web.archive.org/web/20170811132608/http://www.usaneers.de:80/index.php/samples'
         },
         accent: '#a9bfdc'
     },

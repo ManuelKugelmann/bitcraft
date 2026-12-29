@@ -30,7 +30,7 @@ npm install
 npm run dev                          # http://localhost:8090
 npm test
 npm run build
-python -I tools/trace.py <picture> <id> [--crop=l,t,r,b] [--photo=n] [--preview=out.jpg]   # needs opencv, scipy, torch, transformers
+python -I tools/trace.py <picture> <id> [--crop=l,t,r,b] [--photo=n] [--rounds=n] [--preview=out.jpg]   # needs opencv, scipy, torch, transformers
 node tools/figures.mjs [id ...]      # traces and drawings -> public/lines
 npm run shots -- thumbs [id ...]     # thumbnails, rendered in the installed Chrome
 npm run shots -- page 0 1 1.5 --tall # pictures of the reel in shots/ (--photo: with the picture shown)

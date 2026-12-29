@@ -1,12 +1,13 @@
 """Reconstructs a reference picture as a figure of few clear lines in space.
 
-    python -I tools/trace.py <picture> <id> [--crop=l,t,r,b] [--keep=40] [--photo=10] [--creases=12] [--min=0.06] [--preview=out.jpg] [--no-picture]
+    python -I tools/trace.py <picture> <id> [--crop=l,t,r,b] [--keep=40] [--photo=10] [--creases=12] [--min=0.06] [--rounds=0] [--preview=out.jpg] [--no-picture]
 
 1. A depth estimate of the picture (Depth Anything V2, small, on the CPU).
 2. Lines: where the depth jumps (the outline of each thing), where the surface folds (creases), and a few of the
    strongest edges of the picture itself for what is flat (a screen, a stripe).
 3. Each line is rebuilt from simple parts: an ellipse where it closes into one, straight runs between corners,
-   circular arcs and smooth curves for the rest.
+   circular arcs and smooth curves for the rest. With --rounds=n, up to n round things of the picture itself
+   (wheels, dials, buttons, lenses) are found as ellipses and drawn as such.
 4. Each point is put back into space at its depth, so that the figure matches the picture from the front and is a
    relief from the side.
 
@@ -168,11 +169,39 @@ def best(edges, count, weight, floor):
     return [(l, weight) for l in sorted(ls, key=length, reverse=True)[:count]]
 
 
+def turned(ang):
+    t = np.deg2rad(ang); return np.array([[math.cos(t), math.sin(t)], [-math.sin(t), math.cos(t)]])
+
+
+def rounds(count):
+    """Round things in the picture: closed edges that are ellipses, the largest first, none inside another."""
+    g = cv2.createCLAHE(2.0, (8, 8)).apply(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    found = []
+    for c in cv2.findContours(cv2.Canny(cv2.GaussianBlur(g, (0, 0), 1.4), 50, 130), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]:
+        p = c.reshape(-1, 2).astype(np.float32)
+        if len(p) < 40: continue
+        (cx, cy), (d0, d1), ang = cv2.fitEllipse(p); big, small = max(d0, d1), min(d0, d1)
+        if not 0.025 * max(H, W) < big < 0.4 * max(H, W) or small < 0.35 * big: continue
+        u = (p - (cx, cy)) @ turned(ang).T / (d0 / 2, d1 / 2); off = np.abs(np.hypot(*u.T) - 1)
+        around = len(set(((np.arctan2(u[:, 1], u[:, 0]) / (2 * math.pi) * 24).astype(int) % 24).tolist())) / 24
+        if off.mean() > 0.05 or np.percentile(off, 95) > 0.12 or around < 0.75: continue
+        found.append((around * big, cx, cy, d0, d1, ang))
+    out = []
+    for f in sorted(found, reverse=True):
+        if len(out) < count and all(math.hypot(f[1] - o[1], f[2] - o[2]) > 0.5 * max(o[3], o[4]) for o in out): out.append(f)
+    return out
+
+
 floor = float(opt.get('min', 0.06)) * max(H, W)
 lines = best(outline, keep, 1.0, floor) + best(ridge, creases, 0.7, floor * 1.5) + best(inner, photo, 0.55, floor * 1.2)
 # A line along the frame of the picture is the frame, not a thing in it.
 edge = lambda l: np.mean((l[:, 0] < 5) | (l[:, 1] < 5) | (l[:, 0] > W - 6) | (l[:, 1] > H - 6)) > 0.5
 lines = [(rebuild(l), w) for l, w in lines if not edge(l)]
+for _, cx, cy, d0, d1, ang in rounds(int(opt.get('rounds', 0))):
+    # A traced line that runs along the ellipse is the same thing, less exact: the ellipse replaces it.
+    on = lambda l: np.mean(np.abs(np.hypot(*((l - (cx, cy)) @ turned(ang).T / (d0 / 2, d1 / 2)).T) - 1) * min(d0, d1) / 2 < 5) > 0.6
+    a = np.linspace(0, 2 * math.pi, 73)
+    lines = [(l, w) for l, w in lines if not on(l)] + [((np.c_[np.cos(a) * d0 / 2, np.sin(a) * d1 / 2] @ turned(ang) + (cx, cy)).astype(np.float32), 0.8)]
 
 # Back into space. An outline belongs to the thing in front, so it takes the nearer depth beside it.
 near = cv2.GaussianBlur(cv2.dilate(depth, np.ones((13, 13), np.uint8)), (0, 0), 3.0)
@@ -200,5 +229,5 @@ if '--no-picture' not in flags:
 
 if 'preview' in opt:
     can = np.zeros((H, W, 3), np.uint8)
-    for l, w in lines: cv2.polylines(can, [l.round().astype(np.int32)], False, (255, 255, 255) if w == 1.0 else (120, 220, 120) if w == 0.7 else (150, 190, 255), 2, cv2.LINE_AA)
+    for l, w in lines: cv2.polylines(can, [l.round().astype(np.int32)], False, (255, 255, 255) if w == 1.0 else (120, 220, 120) if w == 0.7 else (90, 200, 255) if w == 0.8 else (150, 190, 255), 2, cv2.LINE_AA)
     cv2.imencode('.jpg', np.hstack([img, can]), [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tofile(opt['preview'])

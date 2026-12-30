@@ -133,4 +133,44 @@ function tablet() {
     return p.list;
 }
 
-export const drawn = { bits: network, uav, tablet };
+// A house that runs on its own power: panels on the roof, a battery on the wall, a heat pump beside it, the lines
+// between them, and what it reports going out from the ridge.
+function house() {
+    const p = pen();
+    const g = -0.68, e = 0, top = 0.4, x0 = -0.85, x1 = 0.15, d = 0.36, wall = d + 0.012;
+    // Only the sides that are seen: the front wall, the roof above it and the gable on the right.
+    p.add([[x0, g, d], [x0, e, d], [x0, top, 0]], 0.9);
+    p.add([[x1, g, d], [x1, e, d], [x1, top, 0], [x1, e, -d], [x1, g, -d], [x1, g, d]], 0.9);
+    for (const [y, z] of [[g, d], [e, d], [top, 0]]) p.add([[x0, y, z], [x1, y, z]], 0.9);
+    // The panels lie on the roof that faces the viewer, a little above it.
+    const lift = unit([0, d, top - e]), roof = (x, s) => add3([x, e + s * (top - e), d * (1 - s)], lift, 0.03);
+    const a = -0.75, b = 0.05, s0 = 0.14, s1 = 0.86;
+    p.add([roof(a, s0), roof(b, s0), roof(b, s1), roof(a, s1), roof(a, s0)], 1);
+    for (let i = 1; i < 4; i++) { const x = a + ((b - a) * i) / 4; p.add([roof(x, s0), roof(x, s1)], 0.6); }
+    p.add([roof(a, 0.5), roof(b, 0.5)], 0.6);
+    // The battery on the wall, three bars for its charge.
+    const box = (x, y, w, h, z, weight) => p.add([[x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z], [x + w / 2, y + h / 2, z], [x - w / 2, y + h / 2, z], [x - w / 2, y - h / 2, z]], weight);
+    box(-0.55, -0.36, 0.2, 0.38, wall, 0.9);
+    for (let i = 0; i < 3; i++) p.add([[-0.61, -0.49 + i * 0.1, wall], [-0.49, -0.49 + i * 0.1, wall]], 0.6);
+    // The heat pump: a box with its fan.
+    const h0 = 0.45, h1 = 0.85, ht = g + 0.42, zf = 0.3, zb = 0.02;
+    box((h0 + h1) / 2, (g + ht) / 2, h1 - h0, ht - g, zf, 0.9);
+    p.add([[h0, ht, zf], [h0, ht, zb], [h1, ht, zb], [h1, ht, zf]], 0.7);
+    p.add([[h1, g, zf], [h1, g, zb], [h1, ht, zb]], 0.5);
+    const hub = [(h0 + h1) / 2, (g + ht) / 2, zf + 0.005];
+    p.ring(hub, 0.15, X, Y, 0.9, 0, TAU, 32);
+    for (let i = 0; i < 3; i++) { const t = (i / 3) * TAU; p.curve([hub, add3(hub, [cos(t + 0.5), sin(t + 0.5), 0], 0.07), add3(hub, [cos(t), sin(t), 0], 0.14)], 0.5); }
+    // Power: from the panels down to the battery, and on to the heat pump.
+    p.add([roof(-0.55, s0), [-0.55, e, wall], [-0.55, -0.17, wall]], 0.75);
+    p.ring([-0.55, -0.17, wall], 0.028, X, Y, 0.9, 0, TAU, 16);
+    p.curve([[-0.45, -0.42, wall], [-0.15, -0.5, wall], [0.15, -0.5, wall], [0.3, -0.47, 0.33], [h0, -0.42, zf]], 0.75);
+    p.ring([h0, -0.42, zf], 0.028, X, Y, 0.9, 0, TAU, 16);
+    // The sun, and the telemetry.
+    const sun = [0.6, 0.72, -0.3];
+    p.ring(sun, 0.12, X, Y, 0.9, 0, TAU, 32);
+    for (let i = 0; i < 8; i++) { const t = (i / 8) * TAU, dir = [cos(t), sin(t), 0]; p.add([add3(sun, dir, 0.17), add3(sun, dir, 0.25)], 0.6); }
+    for (const r of [0.09, 0.16, 0.23]) p.ring([x0, top, 0], r, X, Y, 0.55, 0.3 * PI, 0.75 * PI, 16);
+    return p.list;
+}
+
+export const drawn = { bits: network, uav, tablet, house };

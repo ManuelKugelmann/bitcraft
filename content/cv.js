@@ -36,7 +36,7 @@ export const stations = [
         title: 'UAV training simulation and digital twins',
         years: 'Since 2026',
         client: 'HENSOLDT / ESG',
-        role: 'Senior expert, simulation and geodata',
+        role: 'Senior expert: kick-starting the path from geodata to scenario',
         lead: 'Training simulation for unmanned aircraft, and the geodata behind its digital twin.',
         points: [
             'Training simulation for unmanned aerial vehicles.',
@@ -53,7 +53,7 @@ export const stations = [
         title: 'set.a.light 3D',
         years: '2011 – 2013, since 2024',
         client: 'elixxier Software GmbH',
-        role: 'Technical lead, now senior graphics programmer',
+        role: 'Lead developer, now core developer',
         lead: 'A photo studio you can light before you book it.',
         points: [
             'set.a.light 3D lets photographers plan and preview their lighting in a virtual studio, on Windows and macOS.',
@@ -78,7 +78,7 @@ export const stations = [
         title: 'Coffee stations, payment and fleet management',
         years: '2020 – 2023',
         client: 'iovent GmbH',
-        role: 'Full-stack developer',
+        role: 'Senior software engineer: help with the scale-up',
         lead: 'One system from the coin slot to the fleet dashboard.',
         points: [
             'iovent builds self-service coffee stations with cashless payment, controlled from the cloud in real time. It counts more than 1,000 connected systems.',
@@ -95,13 +95,31 @@ export const stations = [
         accent: '#e8a27c'
     },
     {
+        id: 'house',
+        short: 'Solar and home automation',
+        object: 'A house with solar panels, a battery and a heat pump',
+        title: 'Solar power and home automation',
+        years: '2023 – 2024',
+        client: 'Private clients',
+        role: 'Installer and software engineer',
+        lead: 'Photovoltaic systems with telemetry, and heat pumps that follow the power at hand.',
+        points: [
+            'Complete installation of a 25 kWp photovoltaic power plant with telemetry.',
+            'Prototype of a 1 kWp system for deployment at end users.',
+            'Home automation in several buildings in 2024: heat pumps draw their power when sun and battery can supply it.'
+        ],
+        tags: ['Photovoltaics', 'Telemetry', 'Building automation', 'IoT'],
+        skills: ['Networks'],
+        accent: '#e3d27e'
+    },
+    {
         id: 'wheel',
         short: 'Driving simulation',
         object: 'The view from a driving simulator',
         title: 'Automotive simulation plugins',
         years: '2017 – 2020',
         client: 'Usaneers GmbH, for BMW and VW',
-        role: 'Graphics and systems developer',
+        role: 'Developer of the integration plugins',
         lead: 'Connecting game engines to the networks and displays of real cars.',
         points: [
             'Open Simulation Interface for Unity and Unreal Engine 4, with protobuf and ZeroMQ: the ASAM standard that connects sensors, driving functions and simulators.',
@@ -127,7 +145,7 @@ export const stations = [
         title: 'Flux VR',
         years: '2016 – 2017',
         client: 'Usaneers GmbH',
-        role: 'VR developer',
+        role: 'Base implementation of the VR simulator',
         lead: 'A car interior in VR that you operate with your own hands.',
         points: [
             'Unity VR setup with Leap Motion hand tracking, calibration and inverse kinematics.',
@@ -177,7 +195,7 @@ export const stations = [
         title: 'Learning games and picture-book apps',
         years: '2013 – 2024',
         client: 'NEXT Munich',
-        role: 'Developer and consultant',
+        role: 'Developer and consultant: reusable app templates',
         lead: 'Apps for children on tablets and phones, built in Unity.',
         points: [
             'Der kleine Drache Kokosnuss – Lernspaß, published by Random House in 2013: seven learning games and three bonus games for children from four to six.',
@@ -200,7 +218,7 @@ export const stations = [
         title: 'Persistent real-time MMOs',
         years: '2009 – 2011',
         client: 'Chimera Entertainment GmbH',
-        role: 'Game and network developer',
+        role: 'Lead programmer: MMO infrastructure libraries in .NET',
         lead: 'Warstory – Europe in Flames, Skylancer and Mission Genesis, on one shared framework.',
         points: [
             'Warstory, a strategy MMO for the browser, went live with Bigpoint in 2010 as one of the first MMOs built on Silverlight.',
@@ -244,7 +262,7 @@ export const stations = [
         title: 'Sensors for automatic parking',
         years: '2001 – 2024',
         client: 'PALIS and Parking Technologies GmbH',
-        role: 'Solo developer and technical adviser',
+        role: 'Principal maintainer of the industrial embedded sensor fusion system',
         lead: 'Measuring and positioning inside car parks that park the car for you.',
         points: [
             'PALIS makes fully automatic car parks and calls the car towers of the Autostadt in Wolfsburg its showcase: 400 cars in each tower.',
@@ -319,8 +337,9 @@ export const history = [
     { when: '11/2024 – now', what: 'set.a.light 3D, version 3: rendering algorithms, optimisation, user interface, AI tools', who: 'elixxier Software GmbH', how: 'Global illumination, Unity' },
     { when: '08/2024 – 10/2024', what: 'Performance of a geometry streaming and import pipeline', who: 'RenderDreams GmbH', how: 'Computational geometry, mesh generation' },
     { when: '06/2024 – 07/2024', what: 'Lung viewer app: consulting on the display of medical 3D data', who: 'NEXT Munich', how: 'Unity, computer graphics' },
-    { when: '04/2024 – 07/2024', what: 'Building automation: heat pumps run on the solar and battery power at hand', who: 'Private clients', how: 'Building automation, IoT' },
+    { when: '04/2024 – 07/2024', what: 'Home automation in several buildings: heat pumps run on the solar and battery power at hand', who: 'Private clients', how: 'Building automation, IoT' },
     { when: '11/2023 – 05/2024', what: 'Vehicle positioning for robotic parking: sensor fusion for steering angle and tyre position', who: 'PALIS Projects & Engineering', how: 'C++, Qt, Linux, multithreading' },
+    { when: '09/2023 – 11/2023', what: 'Photovoltaic systems with telemetry: a complete 25 kWp plant and a 1 kWp prototype', who: 'Private clients', how: 'Photovoltaics, telemetry' },
     { when: '07/2020 – 09/2023', what: 'Coffee station, payment and fleet management software', who: 'iovent GmbH', how: 'C#, ASP.NET Core, MongoDB, Angular, embedded Linux' },
     { when: '03/2020 – 05/2020', what: 'Packet sniffer and SOME/IP dissector', who: 'Usaneers GmbH', how: 'Network analysis' },
     { when: '02/2020 – 05/2020', what: 'Bluetooth LE hardware control app, technical consulting', who: 'NEXT Munich', how: 'Mobile, Bluetooth LE' },

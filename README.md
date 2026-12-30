@@ -24,7 +24,7 @@ Any other branch is published under `/bitcraft/<branch>/` and removed again when
   of its pixel (`public/img/<id>-depth.png`), then the figure turns to where the picture was taken from and the points
   grow until they close into it. The lines are moved onto the rays towards the camera for that, so every line lies
   exactly on its place in the picture, wherever the figure stands in the window.
-  Three figures are drawn in code (`tools/drawn.mjs`). `tools/figures.mjs` cuts all of them into pieces: `public/lines/<id>.lin`.
+  Four figures are drawn in code (`tools/drawn.mjs`). `tools/figures.mjs` cuts all of them into pieces: `public/lines/<id>.lin`.
 - `refs/` (not in the repository) keeps the reference pictures, with `refs/SOURCES.md` listing where each one comes from
   and `refs/_trace.sh` recording which picture and options each figure is rebuilt from.
 

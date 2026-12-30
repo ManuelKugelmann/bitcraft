@@ -215,13 +215,15 @@ def solve(A, z):
     return sol
 
 
-def deep(p, z):
+def deep(p, z, ring):
     """The depth along a line, rebuilt: one plane for an ellipse, straight runs straight in space, smooth between."""
     n = len(p)
     if n < 5: return np.full(n, float(np.median(z)))
-    if n == 73 and np.hypot(*(p[0] - p[-1])) < 1.5:
-        c = p.mean(0); A = np.c_[(p - c) / half, np.ones(n)]
-        return A @ solve(A, z)
+    if ring:
+        # Depth read off the background can tip the plane over: it may lean, not stand on edge.
+        c = p.mean(0); A = np.c_[(p - c) / half, np.ones(n)]; sol = solve(A, z)
+        lean = float(np.hypot(*sol[:2])); sol[:2] *= min(1, 1.2 / max(lean, 1e-6))
+        return A @ sol
     corners = cv2.approxPolyDP(p.astype(np.float32).reshape(-1, 1, 2), 2.0, False).reshape(-1, 2)
     idx = sorted({int(np.argmin(np.hypot(*(p - c).T))) for c in corners} | {0, n - 1})
     runs, knots = [], {0, n - 1}
@@ -234,7 +236,11 @@ def deep(p, z):
     knots = np.array(sorted(knots)); t = np.arange(n)
     # A depth that runs straight from knot to knot, fitted to what was read.
     hats = np.stack([np.interp(t, knots, np.eye(len(knots))[k]) for k in range(len(knots))], 1)
-    at = dict(zip(knots.tolist(), solve(hats, z).tolist())); out = np.empty(n)
+    if np.hypot(*(p[0] - p[-1])) < 1.5 and len(knots) > 3:
+        # A closed line ends where it began, in depth as well.
+        hats[:, 0] += hats[:, -1]; sol = solve(hats[:, :-1], z); sol = np.r_[sol, sol[0]]
+    else: sol = solve(hats, z)
+    at = dict(zip(knots.tolist(), sol.tolist())); out = np.empty(n)
     for a, b, straight in runs:
         if straight:
             # Along a straight line in space the depth is not even on the picture: the near half takes more of it.
@@ -263,7 +269,7 @@ for l, w in lines:
     xi = np.clip(p[:, 0].round().astype(int), 0, W - 1); yi = np.clip(p[:, 1].round().astype(int), 0, H - 1)
     z = gaussian_filter1d((near if w == 1.0 else flat)[yi, xi], 8, mode='nearest')
     z = (z - 0.5) * 2 * relief
-    if '--raw-depth' not in flags: z = deep(p, z)
+    if '--raw-depth' not in flags: z = deep(p, z, len(l) == 73 and np.hypot(*(l[0] - l[-1])) < 1.5)
     x, y = (p[:, 0] - mid[0]) / half, (mid[1] - p[:, 1]) / half
     # Seen from the eye of the flight, a point in front has to stand closer to the axis to stay on its pixel.
     pts = np.c_[x * (1 - z / EYE), y * (1 - z / EYE), z]

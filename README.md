@@ -18,7 +18,8 @@ Any other branch is published under `/bitcraft/<branch>/` and removed again when
   plays by itself and stops at the first wheel, touch or key; the Play button starts it again.
 - Most figures are rebuilt from a picture. `tools/trace.py` estimates depth (Depth Anything V2 Small), traces the depth
   discontinuities and creases, rebuilds the chains as straight runs, arcs, ellipses and smooth curves, and gives each
-  point its depth: `traces/<id>.json`. Pointing at a figure (or tapping it) shows the picture it comes from.
+  point its depth: `traces/<id>.json`. The depth is rebuilt too: an ellipse lies in one plane, a straight line stays
+  straight in space, so the figure holds its shape when it turns. Pointing at a figure (or tapping it) shows the picture it comes from.
   Two figures are drawn in code (`tools/drawn.mjs`). `tools/figures.mjs` cuts all of them into pieces: `public/lines/<id>.lin`.
 - `refs/` (not in the repository) keeps the reference pictures, with `refs/SOURCES.md` listing where each one comes from
   and `refs/_trace.sh` recording which picture and options each figure is rebuilt from.

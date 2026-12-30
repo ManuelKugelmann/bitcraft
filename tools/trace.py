@@ -9,7 +9,8 @@
    circular arcs and smooth curves for the rest. With --rounds=n, up to n round things of the picture itself
    (wheels, dials, buttons, lenses) are found as ellipses and drawn as such.
 4. Each point is put back into space at its depth, so that the figure matches the picture from the front and is a
-   relief from the side.
+   relief from the side. The depth along a line is rebuilt as well: an ellipse lies in one plane, a straight run
+   stays straight in space, a curve keeps a smooth depth through a few fitted points (--raw-depth leaves it as read).
 
 Writes traces/<id>.json for tools/figures.mjs and, unless --no-picture, the cropped picture to public/img/<id>.webp.
 With --no-picture the drawing is fitted to its own bounds.
@@ -17,6 +18,7 @@ With --no-picture the drawing is fitted to its own bounds.
 import sys, json, math
 import numpy as np, cv2
 from scipy.ndimage import gaussian_filter1d
+from scipy.interpolate import PchipInterpolator
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 flags = [a for a in sys.argv[1:] if a.startswith('--')]
@@ -204,6 +206,47 @@ for _, cx, cy, d0, d1, ang in rounds(int(opt.get('rounds', 0))):
     a = np.linspace(0, 2 * math.pi, 73)
     lines = [(l, w) for l, w in lines if not on(l)] + [((np.c_[np.cos(a) * d0 / 2, np.sin(a) * d1 / 2] @ turned(ang) + (cx, cy)).astype(np.float32), 0.8)]
 
+def solve(A, z):
+    """Least squares that gives in to outliers: where the depth was read off the wrong thing."""
+    w = np.ones(len(z))
+    for _ in range(4):
+        sol, *_ = np.linalg.lstsq(A * w[:, None], z * w, rcond=None)
+        r = np.abs(A @ sol - z); w = 1 / np.maximum(1, r / max(1.5 * float(np.median(r)), 0.01))
+    return sol
+
+
+def deep(p, z):
+    """The depth along a line, rebuilt: one plane for an ellipse, straight runs straight in space, smooth between."""
+    n = len(p)
+    if n < 5: return np.full(n, float(np.median(z)))
+    if n == 73 and np.hypot(*(p[0] - p[-1])) < 1.5:
+        c = p.mean(0); A = np.c_[(p - c) / half, np.ones(n)]
+        return A @ solve(A, z)
+    corners = cv2.approxPolyDP(p.astype(np.float32).reshape(-1, 1, 2), 2.0, False).reshape(-1, 2)
+    idx = sorted({int(np.argmin(np.hypot(*(p - c).T))) for c in corners} | {0, n - 1})
+    runs, knots = [], {0, n - 1}
+    for a, b in zip(idx, idx[1:]):
+        run = p[a:b + 1]; chord = run[-1] - run[0]; cl = float(np.hypot(*chord)) + 1e-6
+        off = np.abs((run[:, 0] - run[0, 0]) * chord[1] - (run[:, 1] - run[0, 1]) * chord[0]) / cl
+        straight = off.max() < 1.0
+        runs.append((a, b, straight)); knots |= {a, b}
+        if not straight: knots |= set(np.linspace(a, b, max(2, round((b - a) / 9) + 1)).round().astype(int).tolist())
+    knots = np.array(sorted(knots)); t = np.arange(n)
+    # A depth that runs straight from knot to knot, fitted to what was read.
+    hats = np.stack([np.interp(t, knots, np.eye(len(knots))[k]) for k in range(len(knots))], 1)
+    at = dict(zip(knots.tolist(), solve(hats, z).tolist())); out = np.empty(n)
+    for a, b, straight in runs:
+        if straight:
+            # Along a straight line in space the depth is not even on the picture: the near half takes more of it.
+            w0, w1 = 1 - at[a] / EYE, 1 - at[b] / EYE; chord = p[b] - p[a]
+            s = np.clip((p[a:b + 1] - p[a]) @ chord / max(float(chord @ chord), 1e-6), 0, 1)
+            out[a:b + 1] = (1 - (w0 + s * w0 / (w1 - s * (w1 - w0)) * (w1 - w0))) * EYE
+        else:
+            ks = [k for k in knots.tolist() if a <= k <= b]
+            out[a:b + 1] = PchipInterpolator(ks, [at[k] for k in ks])(t[a:b + 1]) if len(ks) > 2 else np.interp(t[a:b + 1], ks, [at[k] for k in ks])
+    return out
+
+
 # Back into space. An outline belongs to the thing in front, so it takes the nearer depth beside it.
 near = cv2.GaussianBlur(cv2.dilate(depth, np.ones((13, 13), np.uint8)), (0, 0), 3.0)
 flat = cv2.GaussianBlur(depth, (0, 0), 5.0)
@@ -220,6 +263,7 @@ for l, w in lines:
     xi = np.clip(p[:, 0].round().astype(int), 0, W - 1); yi = np.clip(p[:, 1].round().astype(int), 0, H - 1)
     z = gaussian_filter1d((near if w == 1.0 else flat)[yi, xi], 8, mode='nearest')
     z = (z - 0.5) * 2 * relief
+    if '--raw-depth' not in flags: z = deep(p, z)
     x, y = (p[:, 0] - mid[0]) / half, (mid[1] - p[:, 1]) / half
     # Seen from the eye of the flight, a point in front has to stand closer to the axis to stay on its pixel.
     pts = np.c_[x * (1 - z / EYE), y * (1 - z / EYE), z]

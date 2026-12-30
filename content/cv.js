@@ -184,7 +184,7 @@ export const stations = [
             { label: 'Skylancer', href: 'https://chimera-entertainment.com/skylancer/' }
         ],
         image: {
-            src: 'ship.webp', alt: 'Key art of Warstory – Europe in Flames: a pilot looks out over a field, a fighter plane above him, a tank behind',
+            src: 'ship.webp', alt: 'Key art of Warstory – Europe in Flames: a pilot shades his eyes and looks out, a fighter plane above him',
             credit: 'Picture: Chimera Entertainment GmbH', source: 'https://chimera-entertainment.com/warstory/'
         },
         accent: '#e59a72'

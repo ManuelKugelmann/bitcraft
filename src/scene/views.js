@@ -10,9 +10,9 @@ export const VIEWS = {
     vr: { ...relief, extent: [1, 0.51] },
     book: { ...relief, extent: [0.79, 0.8] },
     softbox: { ...relief, extent: [1, 0.42] },
-    ship: { ...relief, extent: [1, 0.8] },
+    ship: { ...relief, extent: [1, 1] },
     walker: { ...relief, extent: [0.5, 1] },
-    parking: { ...relief, extent: [1, 0.67] },
+    parking: { ...relief, extent: [1, 0.65] },
     probe: { ...relief, extent: [0.83, 0.9] },
     joyce: { ...relief, extent: [1, 0.8] }
 };

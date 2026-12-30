@@ -54,7 +54,7 @@ try {
         console.log('plain page and CV written');
     } else {
     const t0 = Date.now();
-    // `still`: the reel does not play by itself. --photo shows the picture behind each figure.
+    // `still`: the reel does not play by itself. --photo shows the picture behind each figure (--wait=ms: how far it has come up).
     await page.goto(`${url}?fly&still`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction('document.documentElement.classList.contains("ready") && window.__flight', { timeout: soft ? 110000 : 45000 });
     console.log(`ready after ${Date.now() - t0} ms on ${await page.evaluate(() => { const g = window.__flight.flight.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?'; })}`);
@@ -82,10 +82,10 @@ try {
         for (const at of rest.map(Number)) {
             await page.evaluate((v) => window.__flight.jump(v), at);
             await new Promise((ok) => setTimeout(ok, 1300));
-            if (flags.includes('--photo')) { await page.evaluate(() => window.__flight.show(true)); await new Promise((ok) => setTimeout(ok, 1500)); }
+            if (flags.includes('--photo')) { await page.evaluate(() => window.__flight.show(true)); await new Promise((ok) => setTimeout(ok, Number(flag('wait') ?? 1800))); }
             const fps = await page.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => (++n < 20 ? requestAnimationFrame(f) : ok(Math.round(20000 / (performance.now() - t)))); requestAnimationFrame(f); }));
             await page.screenshot({ path: out || `shots/${flag('pre') ?? ''}${tall ? 'tall-' : ''}${String(at).padStart(5, '0')}.jpg`, type: 'jpeg', quality: out ? 86 : 80 });
-            console.log(`stop ${at}: ${fps} fps, ratio ${await page.evaluate(() => window.__flight.flight.ratio.toFixed(2))}`);
+            console.log(`stop ${at}: ${fps} fps, ratio ${await page.evaluate(() => window.__flight.flight.ratio.toFixed(2))}, figure ${await page.evaluate(() => { const b = window.__flight.flight.box; return [b.x - b.w, b.y - b.h, b.x + b.w, b.y + b.h].map(Math.round).join(' '); })}`);
         }
     }
     }

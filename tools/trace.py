@@ -12,7 +12,8 @@
    relief from the side. The depth along a line is rebuilt as well: an ellipse lies in one plane, a straight run
    stays straight in space, a curve keeps a smooth depth through a few fitted points (--raw-depth leaves it as read).
 
-Writes traces/<id>.json for tools/figures.mjs and, unless --no-picture, the cropped picture to public/img/<id>.webp.
+Writes traces/<id>.json for tools/figures.mjs and, unless --no-picture, the cropped picture to public/img/<id>.webp
+and its depth to public/img/<id>-depth.png.
 With --no-picture the drawing is fitted to its own bounds.
 """
 import sys, json, math
@@ -25,7 +26,8 @@ flags = [a for a in sys.argv[1:] if a.startswith('--')]
 opt = dict(a[2:].split('=', 1) for a in flags if '=' in a)
 src, name = args[0], args[1]
 keep = int(opt.get('keep', 40)); photo = int(opt.get('photo', 10)); creases = int(opt.get('creases', 6))
-relief = float(opt.get('relief', 0.4)); size = 900; EYE = 4.3
+relief = float(opt.get('relief', 0.4)); size = 900
+EYE = 4.3; DEPTH = 0.5; GRID = 256       # as in src/scene/lines-format.js
 
 img = cv2.imdecode(np.fromfile(src, np.uint8), cv2.IMREAD_COLOR)
 if 'crop' in opt:
@@ -281,6 +283,11 @@ print(f'{name}: {len(strokes)} lines, {sum(len(s["pts"]) for s in strokes)} poin
 if '--no-picture' not in flags:
     h, w = full.shape[:2]; k = min(1, 1200 / max(h, w))
     cv2.imencode('.webp', cv2.resize(full, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 82])[1].tofile(f'public/img/{name}.webp')
+    # The depth of the picture itself, for showing it as points in space: one byte for -DEPTH to DEPTH, one point
+    # for each of its pixels. Taken without blending across a jump, so no point hangs between two things.
+    k = GRID / max(H, W); z = (cv2.medianBlur(depth, 5) - 0.5) * 2 * relief
+    z = cv2.resize(z, (round(W * k), round(H * k)), interpolation=cv2.INTER_NEAREST)
+    cv2.imencode('.png', np.round(np.clip(z / DEPTH * 0.5 + 0.5, 0, 1) * 255).astype(np.uint8))[1].tofile(f'public/img/{name}-depth.png')
 
 if 'preview' in opt:
     can = np.zeros((H, W, 3), np.uint8)

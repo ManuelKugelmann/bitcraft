@@ -1,8 +1,10 @@
 // Checks the reel on many window sizes: at every stop the text must fit between the bar and the lower edge, and the
-// figure must not lie on it. Also checks that pointing at a figure, or tapping it, shows its picture.
+// figure must not lie on it. Also checks that pointing at a figure, or tapping it, shows its picture, and that the lines
+// of every figure then lie on that picture.
 //   node tools/fit.mjs [--url=...]
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
+import { REACH, EYE } from '../src/scene/lines-format.js';
 const remote = process.argv.find((a) => a.startsWith('--url='))?.slice(6);
 const server = remote ? null : await createServer({ server: { port: 0 }, logLevel: 'error' });
 await server?.listen();
@@ -58,7 +60,7 @@ try {
         await wait(1200);
         const b = await page.evaluate(() => window.__flight.flight.box);
         if (touch) await page.touchscreen.tap(b.x, b.y); else await page.mouse.move(b.x, b.y, { steps: 4 });
-        await wait(1500);
+        await wait(2000);
         const on = await page.evaluate(() => ({ shown: window.__flight.flight.revealed, cursor: document.documentElement.classList.contains('on-figure'), hint: getComputedStyle(document.querySelector('.panel.live .hint .tap')).display }));
         if (touch) await page.touchscreen.tap(8, h - 8); else await page.mouse.move(10, h - 10, { steps: 4 });
         await wait(1500);
@@ -66,6 +68,37 @@ try {
         const ok = on.shown > 0.9 && off < 0.1 && (touch ? on.hint !== 'none' : on.cursor && on.hint === 'none');
         if (!ok) bad++;
         console.log(`${touch ? 'tap' : 'pointer'}: picture ${on.shown.toFixed(2)} shown, ${off.toFixed(2)} after leaving${touch ? `, hint says tap: ${on.hint !== 'none'}` : `, cursor changes: ${on.cursor}`}${ok ? '' : '  <- wrong'}`);
+        await page.close();
+    }
+    // With its picture up, every point of a figure must lie on the pixel it was traced from.
+    for (const [w, h] of [[1600, 900], [412, 860], [844, 390]]) {
+        const { page } = await open(w, h, w < 900);
+        const ids = await page.evaluate(() => window.__flight.stops.map((s) => (s.image ? s.id : null)));
+        let worst = 0, at = '';
+        for (const [i, id] of ids.entries()) {
+            if (!id) continue;
+            await page.evaluate((v) => window.__flight.jump(v), i);
+            await wait(900);
+            await page.evaluate(() => window.__flight.show(true));
+            await page.waitForFunction('window.__flight.flight.revealed === 1', { timeout: 8000 }).catch(() => {});
+            const off = await page.evaluate((name, REACH, EYE) => {
+                const { flight } = window.__flight, { points } = flight.lines.figures.get(name), pic = flight.pictures.get(name), eye = flight.eye;
+                if (flight.revealed !== 1) return 999;
+                const px = (v) => { v.project(flight.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+                let far = 0;
+                for (const end of points) for (let k = 0; k < end.count; k++) {
+                    const p = flight.eye.clone().set(end.getX(k), end.getY(k), end.getZ(k)).multiplyScalar(REACH);
+                    const x = p.x / (1 - p.z / EYE), y = p.y / (1 - p.z / EYE), f = 1 - p.z / eye.z;
+                    const a = px(flight.lines.mesh.localToWorld(p.clone().set(eye.x + (x - eye.x) * f, eye.y + (y - eye.y) * f, p.z)));
+                    const b = px(flight.photo.localToWorld(p.clone().set(x / pic.x, y / pic.y, 0)));
+                    far = Math.max(far, Math.hypot(a[0] - b[0], a[1] - b[1]));
+                }
+                return far;
+            }, id, REACH, EYE);
+            if (off > worst) { worst = off; at = id; }
+        }
+        if (worst > 0.5) bad++;
+        console.log(`${w}x${h}: lines lie on their pictures within ${worst.toFixed(2)} px${worst > 0.5 ? `  <- ${at}` : ''}`);
         await page.close();
     }
 } finally { await browser.close(); await server?.close(); }

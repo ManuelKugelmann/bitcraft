@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { stations, core, side, history, education, skills, person } from '../content/cv.js';
 import { VIEWS } from '../src/scene/views.js';
-import { COUNT, BYTES } from '../src/scene/lines-format.js';
+import { COUNT, BYTES, EYE, DEPTH, GRID } from '../src/scene/lines-format.js';
 import { body } from '../src/page.js';
 
 test('every station has its text, figure, thumbnail, skills and picture', () => {
@@ -18,6 +18,8 @@ test('every station has its text, figure, thumbnail, skills and picture', () => 
         assert.ok(existsSync(`public/thumbs/${s.id}.webp`), `${s.id}: thumbnail`);
         // A picture is shown with its credit and a link to where it comes from.
         if (s.image) assert.ok(existsSync(`public/img/${s.image.src}`) && s.image.alt && s.image.credit && /^https:\/\//.test(s.image.source), `${s.id}: image`);
+        // It comes up as points in space, so its depth belongs to it.
+        if (s.image) assert.ok(existsSync(`public/img/${s.image.src.replace(/\.\w+$/, '-depth.png')}`), `${s.id}: depth of the picture`);
         for (const l of s.links ?? []) assert.match(l.href, /^https:\/\//);
     }
     for (const k of core) assert.ok(stations.some((s) => s.skills.includes(k)), `${k}: no station`);
@@ -34,7 +36,7 @@ test('every stop of the reel has its figure of light lines', () => {
     // Nothing is published that the reel does not use.
     const used = new Set(['bits', ...stations.map((s) => s.id)]);
     for (const f of readdirSync('public/lines')) assert.ok(used.has(f.replace('.lin', '')), `public/lines/${f} is unused`);
-    const shown = new Set(stations.filter((s) => s.image).map((s) => s.image.src));
+    const shown = new Set(stations.filter((s) => s.image).flatMap((s) => [s.image.src, s.image.src.replace(/\.\w+$/, '-depth.png')]));
     for (const f of readdirSync('public/img')) assert.ok(shown.has(f), `public/img/${f} is unused`);
 });
 
@@ -45,6 +47,11 @@ test('a figure rebuilt from a picture is laid out with the extent of its trace',
         assert.ok(VIEWS[id], `${id} has a trace but no view`);
         extent.forEach((v, k) => assert.ok(Math.abs(v - VIEWS[id].extent[k]) < 0.025, `${id}: view ${VIEWS[id].extent} but trace ${extent}`));
     }
+});
+
+test('the tracer and the reel agree on the eye a figure is built for and on how depth is stored', () => {
+    const py = readFileSync('tools/trace.py', 'utf8');
+    for (const [name, value] of Object.entries({ EYE, DEPTH, GRID })) assert.equal(Number(py.match(new RegExp(`\\b${name} = ([\\d.]+)`))?.[1]), value, name);
 });
 
 test('the CV lists are filled and the page carries them without a script', () => {

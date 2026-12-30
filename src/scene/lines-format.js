@@ -3,3 +3,9 @@
 export const COUNT = 2000;
 export const REACH = 1.2;
 export const BYTES = 16;
+// A figure rebuilt from a picture matches it when seen from EYE on its axis (tools/trace.py puts each point on the
+// ray through its pixel). The picture comes with its depth, public/img/<id>-depth.png: one byte for -DEPTH to DEPTH,
+// at most GRID pixels a side.
+export const EYE = 4.3;
+export const DEPTH = 0.5;
+export const GRID = 256;

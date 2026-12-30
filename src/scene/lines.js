@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COUNT, REACH, BYTES } from './lines-format.js';
+import { COUNT, REACH, BYTES, EYE } from './lines-format.js';
 
 // Figures of light lines. Every figure is the same number of pieces, one after the other along its lines, so one
 // figure turns into the next by moving each piece to its place in the other.
@@ -9,6 +9,7 @@ attribute vec3 aA0, aA1, aB0, aB1;
 attribute float aAw, aBw;
 uniform float uMorph, uTime, uFade, uBright, uWidth;
 uniform vec2 uRes;
+uniform vec3 uEye;
 varying float vSide, vLight, vHot, vWidth;
 // Where a point of the line is on its way from one figure to the next. t is its place along the line, 0 to 1: the
 // change runs through the line from its start, and both ends of two neighbouring pieces get the same answer, so a line
@@ -20,7 +21,11 @@ vec3 place(vec3 a, vec3 b, float t, out float e, out float fly) {
     e = e * e * (3.0 - 2.0 * e);
     fly = sin(3.14159 * e);
     vec3 loop = vec3(sin(t * 37.0 + uTime * 0.5), 0.6 * sin(t * 23.0 + 1.3) + 0.25, cos(t * 31.0 + uTime * 0.4));
-    return mix(a, b, e) * ${REACH.toFixed(3)} + loop * fly * 0.26;
+    vec3 p = mix(a, b, e) * ${REACH.toFixed(3)};
+    // A figure rebuilt from a picture holds each point on the ray from its pixel to an eye on its axis. Moved to the
+    // ray towards uEye instead, the figure lies on its picture for that eye.
+    p.xy = uEye.xy + (p.xy / (1.0 - p.z / ${EYE.toFixed(3)}) - uEye.xy) * (1.0 - p.z / uEye.z);
+    return p + loop * fly * 0.26;
 }
 void main() {
     float id = float(gl_InstanceID), e, fly, e1, fly1;
@@ -68,7 +73,7 @@ export class Lines {
             vertexShader: vertex, fragmentShader: fragment, transparent: true, depthTest: false, depthWrite: false,
             blending: THREE.AdditiveBlending,
             uniforms: {
-                uMorph: { value: 0 }, uTime: { value: 0 }, uFade: { value: 1 }, uBright: { value: 1 }, uWidth: { value: 5 }, uRes: { value: new THREE.Vector2(1, 1) },
+                uMorph: { value: 0 }, uTime: { value: 0 }, uFade: { value: 1 }, uBright: { value: 1 }, uWidth: { value: 5 }, uRes: { value: new THREE.Vector2(1, 1) }, uEye: { value: new THREE.Vector3(0, 0, EYE) },
                 uGlowA: { value: new THREE.Color() }, uGlowB: { value: new THREE.Color() }
             }
         });

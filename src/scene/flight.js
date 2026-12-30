@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Lines } from './lines.js';
-import { REACH } from './lines-format.js';
+import { Dots } from './dots.js';
+import { EYE } from './lines-format.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -48,8 +49,9 @@ export class Flight {
         this.tint = new THREE.Color(stops[0].accent);
         // Dragging turns the figure; it runs on and comes back by itself.
         this.spin = 0; this.spinV = 0; this.dragging = false;
-        /** Asked for by the page: show the picture a figure is rebuilt from. */
+        /** Asked for by the page: show the picture a figure is rebuilt from. `revealed` runs from 0 to 1 with it. */
         this.reveal = false; this.revealed = 0;
+        this.eye = new THREE.Vector3(0, 0, EYE);
         this.pictures = new Map();
         this.box = { x: 0, y: 0, w: 0, h: 0 };
 
@@ -63,6 +65,9 @@ export class Flight {
         this.photo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
         this.photo.renderOrder = 40; this.photo.visible = false;
         this.scene.add(this.photo);
+        this.dots = new Dots();
+        this.dots.mesh.renderOrder = 38;
+        this.scene.add(this.dots.mesh);
 
         this.lines = new Lines(base);
         this.scene.add(this.lines.mesh);
@@ -119,7 +124,7 @@ void main() {
         // The page says which part of the window the text leaves free. The figure stands in its middle, as large as
         // fits, but never more than two thirds of the height or half of the width of the window.
         const w = Math.max(0.05, room.x1 - room.x0) * W, h = Math.max(0.05, room.y1 - room.y0) * H;
-        const fit = Math.min(w / ex, h / ey, (W * (this.wide ? 0.5 : 1)) / ex, (H * 0.66) / ey) / (2 * REACH) * 0.96;
+        const fit = Math.min(w / ex, h / ey, (W * (this.wide ? 0.5 : 1)) / ex, (H * 0.66) / ey) / 2 * 0.96;
         return [((room.x0 + room.x1) / 2 - 0.5) * W, (0.5 - (room.y0 + room.y1) / 2) * H, fit];
     }
 
@@ -128,12 +133,16 @@ void main() {
         const at = (k) => this.stops[clamp(k, 0, this.stops.length - 1)];
         const near = [at(i), at(i + 1), at(i - 1)];
         for (const s of near) if (s.image && !this.pictures.has(s.id)) {
-            const entry = { texture: null, x: 1, y: 1 };
+            const entry = { texture: null, depth: null, x: 1, y: 1 };
             this.pictures.set(s.id, entry);
             new THREE.TextureLoader().load(`${this.base}img/${s.image.src}`, (t) => {
                 t.colorSpace = THREE.SRGBColorSpace;
                 const a = t.image.width / t.image.height;
                 entry.x = a >= 1 ? 1 : a; entry.y = a >= 1 ? 1 / a : 1; entry.texture = t;
+            });
+            // The depth of the picture, for showing it as points in space. Without it the picture comes up flat.
+            new THREE.TextureLoader().load(`${this.base}img/${s.image.src.replace(/\.\w+$/, '-depth.png')}`, (t) => {
+                t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; entry.depth = t;
             });
         }
         await this.lines.load(near[0].id);
@@ -152,10 +161,12 @@ void main() {
             this.spin += this.spinV * dt; this.spinV *= Math.exp(-dt * 2.2);
             if (Math.abs(this.spinV) < 0.5) { this.spin -= Math.round(this.spin / (2 * Math.PI)) * 2 * Math.PI; this.spin *= Math.exp(-dt * 0.9); }
         }
-        // The picture behind a figure: only at rest on a stop, and the figure turns to face the viewer for it.
+        // The picture a figure is rebuilt from comes up at rest on a stop only. First as points in space, each pixel at
+        // its depth; then the figure turns to where the picture was taken from, and there the points close into it.
         const picture = this.pictures.get(here.id), rest = 1 - smooth(0.06, 0.16, Math.abs(p - want));
-        this.revealed = mix(this.revealed, this.reveal && picture?.texture && !this.dragging ? rest : 0, 1 - Math.exp(-dt * 7));
-        const face = 1 - this.revealed;
+        const goal = this.reveal && picture?.texture && !this.dragging ? rest : 0;
+        this.revealed = goal > this.revealed ? Math.min(goal, this.revealed + dt / 1.6) : Math.max(goal, this.revealed - dt / 0.7);
+        const r = this.revealed, home = smooth(0.22, 0.8, r), face = 1 - home;
 
         this.camera.position.set(this.look.x * 0.28 * face, this.look.y * 0.18 * face, 0);
         this.camera.lookAt(this.look.x * 0.08 * face, this.look.y * 0.05 * face, -FOCUS);
@@ -166,34 +177,47 @@ void main() {
         mesh.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(time * 0.6) * 0.02 * face, -FOCUS + swell * 0.35);
         mesh.scale.setScalar(mix(from[2], to[2], e) * (1 + swell * 0.06));
         // The figures are reliefs, so they swing a little on the way from stop to stop and never show their edge;
-        // for its picture a figure turns to face the viewer.
+        // for its picture a figure comes back to where that picture was taken from.
         const turn = mix(A.turn ?? -0.45, B.turn ?? -0.45, e) + Math.sin(Math.PI * e) * 0.5, whole = 0;
         mesh.rotation.set(
             (0.1 - this.look.y * 0.2 + (A.tilt ?? 0) * (1 - e) + (B.tilt ?? 0) * e) * face,
             whole + (turn - whole) * face + (Math.sin(time * 0.35) * 0.22 + this.look.x * 0.35 + this.spin) * face, 0);
         mesh.updateMatrixWorld();
         const u = this.lines.material.uniforms;
+        // The eye the figure is built for moves from its own axis to where the camera is: seen from there every
+        // line lies on its pixel of the picture, wherever the figure stands in the window.
+        this.camera.updateMatrixWorld();
+        this.eye.set(0, 0, EYE).lerp(mesh.worldToLocal(this.camera.position.clone()), home);
+        u.uEye.value.copy(this.eye);
         u.uTime.value = time;
         mesh.visible = this.lines.show(A.id, B.id, morph, A.accent, B.accent);
         this.shown = mix(this.shown ?? 0, mesh.visible ? 1 : 0, 1 - Math.exp(-dt * 3));
-        u.uFade.value = this.shown; u.uBright.value = dim * (1 - 0.6 * this.revealed);
+        u.uFade.value = this.shown; u.uBright.value = dim * (1 - 0.6 * smooth(0.3, 1, r));
         // Lines keep their weight against the figure, whatever the screen and its pixel density.
         const unit = ((window.innerHeight * this.ratio) / 2 / this.half) * mesh.scale.x;
         u.uWidth.value = clamp(unit * 0.0105, 1.8, 8) * (this.bold ?? 1);
 
-        this.photo.visible = this.revealed > 0.01 && Boolean(picture?.texture);
+        const cloud = Boolean(picture?.depth), grown = smooth(0.55, 0.93, r);
+        this.dots.mesh.visible = cloud && r > 0.002 && r < 1;
+        if (this.dots.mesh.visible) {
+            this.dots.mesh.position.copy(mesh.position); this.dots.mesh.rotation.copy(mesh.rotation); this.dots.mesh.scale.copy(mesh.scale);
+            this.dots.show(picture, mesh.scale.x, unit, 5.5 * this.ratio, this.eye, grown, smooth(0, 0.18, r) * dim, u.uRes.value.y);
+        }
+        // The picture itself takes over when the points have closed, so it is as sharp as it comes.
+        const sharp = cloud ? smooth(0.9, 1, r) : r;
+        this.photo.visible = sharp > 0.002 && Boolean(picture?.texture);
         if (this.photo.visible) {
             if (this.photo.material.map !== picture.texture) { this.photo.material.map = picture.texture; this.photo.material.needsUpdate = true; }
             this.photo.position.copy(mesh.position); this.photo.rotation.copy(mesh.rotation);
-            this.photo.scale.set(mesh.scale.x * REACH * picture.x, mesh.scale.y * REACH * picture.y, 1);
-            this.photo.material.opacity = this.revealed * dim;
+            this.photo.scale.set(mesh.scale.x * picture.x, mesh.scale.y * picture.y, 1);
+            this.photo.material.opacity = sharp * dim;
         }
         // The figure's place in the window, for the page to know when the pointer is on it.
-        const c = mesh.position.clone().project(this.camera), px = (window.innerHeight / 2 / this.half) * mesh.scale.x * REACH;
+        const c = mesh.position.clone().project(this.camera), px = (window.innerHeight / 2 / this.half) * mesh.scale.x;
         this.box = { x: ((c.x + 1) / 2) * window.innerWidth, y: ((1 - c.y) / 2) * window.innerHeight, w: px * (here.extent?.[0] ?? 0.85), h: px * (here.extent?.[1] ?? 0.85), has: Boolean(picture?.texture) && rest > 0.5 };
 
         const bg = this.back.material.uniforms;
-        bg.uTime.value = time; bg.uTravel.value = P; bg.uTint.value = this.tint.clone().lerp(SLATE, 0.7).multiplyScalar(dim * (1 - 0.7 * this.revealed));
+        bg.uTime.value = time; bg.uTravel.value = P; bg.uTint.value = this.tint.clone().lerp(SLATE, 0.7).multiplyScalar(dim * (1 - 0.7 * smooth(0.2, 1, r)));
         bg.uCenter.value.set((c.x * this.camera.aspect) / 2, c.y / 2);
         this.dust.material.uniforms.uTime.value = time; this.dust.material.uniforms.uTravel.value = P;
         this.renderer.render(this.scene, this.camera);

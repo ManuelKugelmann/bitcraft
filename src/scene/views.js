@@ -6,9 +6,9 @@ const relief = { turn: -0.22, tilt: -0.06 };
 export const VIEWS = {
     bits: { turn: -0.6, tilt: 0.2, extent: [0.8, 0.8] },
     uav: { turn: -0.55, tilt: 0.22, extent: [0.95, 0.8] },
-    vending: { ...relief, extent: [0.72, 1] },
+    vending: { ...relief, extent: [0.61, 1] },
     wheel: { ...relief, extent: [1, 0.49] },
-    vr: { ...relief, extent: [1, 0.85] },
+    vr: { ...relief, extent: [1, 0.82] },
     book: { ...relief, extent: [1, 0.91] },
     softbox: { ...relief, extent: [1, 0.42] },
     ship: { ...relief, extent: [0.94, 1] },

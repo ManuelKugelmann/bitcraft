@@ -104,4 +104,33 @@ function uav() {
     return p.list;
 }
 
-export const drawn = { bits: network, uav };
+// A tablet with a learning game for children: cards on the screen, two of them turned up and lifted, a matching pair.
+function tablet() {
+    const p = pen();
+    /** A rectangle with round corners around (cx, cy) in the plane z. */
+    const plate = (cx, cy, w, h, r, z, weight) => {
+        const pts = [];
+        for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, PI / 2], [-1, -1, PI], [1, -1, 1.5 * PI]])
+            for (let i = 0; i <= 6; i++) { const a = a0 + (i / 6) * (PI / 2); pts.push([cx + sx * (w / 2 - r) + cos(a) * r, cy + sy * (h / 2 - r) + sin(a) * r, z]); }
+        pts.push(pts[0]); p.add(pts, weight);
+    };
+    const star = (cx, cy, r, z, weight) => p.add(Array.from({ length: 11 }, (_, i) => { const a = PI / 2 + (i / 10) * TAU, q = i % 2 ? r * 0.42 : r; return [cx + cos(a) * q, cy + sin(a) * q, z]; }), weight);
+    plate(0, 0, 1.9, 1.34, 0.1, -0.12, 1);
+    plate(-0.04, 0, 1.62, 1.14, 0.03, -0.1, 0.7);
+    p.ring([0.87, 0, -0.1], 0.035, X, Y, 0.7, 0, TAU, 16);
+    const cw = 0.4, ch = 0.44;
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) {
+        const x = -0.04 + (col - 1) * 0.5, y = (0.5 - row) * 0.54, up = (row === 0 && col === 0) || (row === 1 && col === 2);
+        const z = up ? 0.2 : -0.08;
+        plate(x, y, cw, ch, 0.05, z, up ? 1 : 0.55);
+        if (up) {
+            star(x, y, 0.13, z + 0.02, 0.95);
+            // What holds a lifted card: a short line from each upper corner back to the screen.
+            for (const sx of [-1, 1]) p.add([[x + sx * (cw / 2 - 0.05), y + ch / 2, z], [x + sx * (cw / 2 - 0.05), y + ch / 2, -0.08]], 0.3);
+        } else if ((row + col) % 2) p.ring([x, y, z], 0.1, X, Y, 0.45, 0, TAU, 24);
+        else p.add([[x - 0.1, y - 0.08, z], [x + 0.1, y - 0.08, z], [x, y + 0.1, z], [x - 0.1, y - 0.08, z]], 0.45);
+    }
+    return p.list;
+}
+
+export const drawn = { bits: network, uav, tablet };

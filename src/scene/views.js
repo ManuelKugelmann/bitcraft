@@ -10,6 +10,7 @@ export const VIEWS = {
     wheel: { ...relief, extent: [1, 0.49] },
     vr: { ...relief, extent: [1, 0.82] },
     book: { ...relief, extent: [1, 0.91] },
+    tablet: { turn: -0.5, tilt: 0.24, extent: [0.98, 0.76] },
     softbox: { ...relief, extent: [1, 0.42] },
     ship: { ...relief, extent: [0.94, 1] },
     walker: { ...relief, extent: [0.6, 1] },

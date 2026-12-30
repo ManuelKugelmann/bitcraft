@@ -116,7 +116,7 @@ export const stations = [
             { label: 'Augmented Minds', href: 'https://www.augmented-minds.com/' }
         ],
         image: {
-            src: 'vr.webp', alt: 'A person wearing a VR headset sits in a car seat rig with their hands on the wheel; a monitor shows what they see',
+            src: 'vr.webp', alt: 'A person wearing a VR headset sits in an open car, one hand on the wheel, the other reaching for the dashboard',
             credit: 'Picture: Usaneers GmbH, 2017', source: 'https://web.archive.org/web/20170811132608/http://www.usaneers.de:80/index.php/samples'
         },
         accent: '#9fd0c6'

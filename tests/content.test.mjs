@@ -38,6 +38,15 @@ test('every stop of the reel has its figure of light lines', () => {
     for (const f of readdirSync('public/img')) assert.ok(shown.has(f), `public/img/${f} is unused`);
 });
 
+test('a figure rebuilt from a picture is laid out with the extent of its trace', () => {
+    for (const file of readdirSync('traces')) {
+        const id = file.replace('.json', '');
+        const { extent } = JSON.parse(readFileSync(`traces/${file}`, 'utf8'));
+        assert.ok(VIEWS[id], `${id} has a trace but no view`);
+        extent.forEach((v, k) => assert.ok(Math.abs(v - VIEWS[id].extent[k]) < 0.025, `${id}: view ${VIEWS[id].extent} but trace ${extent}`));
+    }
+});
+
 test('the CV lists are filled and the page carries them without a script', () => {
     assert.ok(history.length > 15 && education.length && skills.length && person.links.length && side.length);
     assert.ok(existsSync('public/og.jpg'), 'link preview image');

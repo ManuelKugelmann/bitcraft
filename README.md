@@ -47,7 +47,7 @@ Pictures from client sites are used with the clients' consent; each is shown wit
 
 - `public/img/vending.webp`: iovent GmbH, from [iovent.net](https://www.iovent.net/whitepaper-tankstelle); cropped.
 - `public/img/wheel.webp`: Usaneers GmbH, 2017 (the fluX traffic simulation), from the [archived samples page](https://web.archive.org/web/20170811132608/http://www.usaneers.de:80/index.php/samples); cropped.
-- `public/img/vr.webp`: Usaneers GmbH, 2017, from the [archived samples page](https://web.archive.org/web/20170811132608/http://www.usaneers.de:80/index.php/samples).
+- `public/img/vr.webp`: Usaneers GmbH, 2017, from the [archived samples page](https://web.archive.org/web/20170811132608/http://www.usaneers.de:80/index.php/samples); cropped.
 - `public/img/softbox.webp`: set.a.light 3D, version 2.5, from the [press material](https://www.elixxier.com/en/press/) of elixxier Software GmbH; cropped.
 - `public/img/ship.webp`: key art of Warstory – Europe in Flames, Chimera Entertainment GmbH, from [chimera-entertainment.com](https://chimera-entertainment.com/warstory/); cropped.
 - `public/img/parking.webp`: from [palis.de](https://www.palis.de/automatic-parking-products/round-palis/); cropped.

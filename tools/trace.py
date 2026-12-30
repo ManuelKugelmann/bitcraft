@@ -12,6 +12,7 @@
    relief from the side.
 
 Writes traces/<id>.json for tools/figures.mjs and, unless --no-picture, the cropped picture to public/img/<id>.webp.
+With --no-picture the drawing is fitted to its own bounds.
 """
 import sys, json, math
 import numpy as np, cv2
@@ -206,7 +207,11 @@ for _, cx, cy, d0, d1, ang in rounds(int(opt.get('rounds', 0))):
 # Back into space. An outline belongs to the thing in front, so it takes the nearer depth beside it.
 near = cv2.GaussianBlur(cv2.dilate(depth, np.ones((13, 13), np.uint8)), (0, 0), 3.0)
 flat = cv2.GaussianBlur(depth, (0, 0), 5.0)
-half = max(H, W) / 2; strokes = []
+half = max(H, W) / 2; mid = np.array([W / 2, H / 2]); box = np.array([W, H], float); strokes = []
+if '--no-picture' in flags and lines:
+    # No picture to lie on: the drawing fills its own bounds instead of those of the picture.
+    every = np.concatenate([l for l, _ in lines]); lo, hi = every.min(0) - 6, every.max(0) + 6
+    mid, box = (lo + hi) / 2, hi - lo; half = float(box.max() / 2)
 for l, w in lines:
     # Even steps along the line, so depth is read everywhere and straight runs stay straight.
     seg = np.hypot(*np.diff(l, axis=0).T); at = np.r_[0, np.cumsum(seg)]
@@ -215,12 +220,12 @@ for l, w in lines:
     xi = np.clip(p[:, 0].round().astype(int), 0, W - 1); yi = np.clip(p[:, 1].round().astype(int), 0, H - 1)
     z = gaussian_filter1d((near if w == 1.0 else flat)[yi, xi], 8, mode='nearest')
     z = (z - 0.5) * 2 * relief
-    x, y = (p[:, 0] - W / 2) / half, (H / 2 - p[:, 1]) / half
+    x, y = (p[:, 0] - mid[0]) / half, (mid[1] - p[:, 1]) / half
     # Seen from the eye of the flight, a point in front has to stand closer to the axis to stay on its pixel.
     pts = np.c_[x * (1 - z / EYE), y * (1 - z / EYE), z]
     strokes.append({'w': round(w * float(0.62 + 0.38 * np.clip(z.mean() / relief * 0.5 + 0.5, 0, 1)), 3), 'pts': np.round(pts, 4).tolist()})
 
-json.dump({'source': src.replace('\\', '/'), 'extent': [round(W / 2 / half, 4), round(H / 2 / half, 4)], 'strokes': strokes}, open(f'traces/{name}.json', 'w'))
+json.dump({'source': src.replace('\\', '/'), 'extent': [round(float(box[0] / 2 / half), 4), round(float(box[1] / 2 / half), 4)], 'strokes': strokes}, open(f'traces/{name}.json', 'w'))
 print(f'{name}: {len(strokes)} lines, {sum(len(s["pts"]) for s in strokes)} points, {W}x{H}')
 
 if '--no-picture' not in flags:

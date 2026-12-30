@@ -157,7 +157,7 @@ export const stations = [
         role: 'Developer and team coach',
         lead: 'Interactive children’s books, and the editor that makes them.',
         points: [
-            'tigerbooks is a bookshop and reader app for children. In 2015 it counted more than 100,000 customers and 3,500 e-books and films from over 20 publishers.',
+            'tigerbooks is a bookshop and reader app for children. In 2015 it counted more than 100,000 registered customers and 3,500 e-books and films from over 20 publishers.',
             'TigerCreate is its editor: publishers turn picture books into animated, interactive ones without programming, among them Oetinger’s Lindbergh.',
             'Turned a Flash and Unity code base into one consistent framework with back-end binding, continuous integration and static analysis, and coached the team of eight.',
             'Augmented reality content, a native EPUB 3 reader, and a build pipeline that produces iOS and Android apps straight from the editor.'

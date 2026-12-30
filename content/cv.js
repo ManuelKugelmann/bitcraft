@@ -105,7 +105,7 @@ export const stations = [
         lead: 'Photovoltaic systems with telemetry, and heat pumps that follow the power at hand.',
         points: [
             'Complete installation of a 25 kWp photovoltaic power plant with telemetry.',
-            'Prototype of a 1 kWp system for deployment at end users.',
+            'Prototype of a 1 kWp system that end users get as hardware as a service.',
             'Home automation in several buildings in 2024: heat pumps draw their power when sun and battery can supply it.'
         ],
         tags: ['Photovoltaics', 'Telemetry', 'Building automation', 'IoT'],
@@ -339,7 +339,7 @@ export const history = [
     { when: '06/2024 – 07/2024', what: 'Lung viewer app: consulting on the display of medical 3D data', who: 'NEXT Munich', how: 'Unity, computer graphics' },
     { when: '04/2024 – 07/2024', what: 'Home automation in several buildings: heat pumps run on the solar and battery power at hand', who: 'Private clients', how: 'Building automation, IoT' },
     { when: '11/2023 – 05/2024', what: 'Vehicle positioning for robotic parking: sensor fusion for steering angle and tyre position', who: 'PALIS Projects & Engineering', how: 'C++, Qt, Linux, multithreading' },
-    { when: '09/2023 – 11/2023', what: 'Photovoltaic systems with telemetry: a complete 25 kWp plant and a 1 kWp prototype', who: 'Private clients', how: 'Photovoltaics, telemetry' },
+    { when: '09/2023 – 11/2023', what: 'Photovoltaic systems with telemetry: a complete 25 kWp plant and a 1 kWp prototype for hardware as a service', who: 'Private clients', how: 'Photovoltaics, telemetry' },
     { when: '07/2020 – 09/2023', what: 'Coffee station, payment and fleet management software', who: 'iovent GmbH', how: 'C#, ASP.NET Core, MongoDB, Angular, embedded Linux' },
     { when: '03/2020 – 05/2020', what: 'Packet sniffer and SOME/IP dissector', who: 'Usaneers GmbH', how: 'Network analysis' },
     { when: '02/2020 – 05/2020', what: 'Bluetooth LE hardware control app, technical consulting', who: 'NEXT Munich', how: 'Mobile, Bluetooth LE' },

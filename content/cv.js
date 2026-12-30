@@ -119,7 +119,7 @@ export const stations = [
         title: 'Automotive simulation plugins',
         years: '2017 – 2020',
         client: 'Usaneers GmbH, for BMW and VW',
-        role: 'Developer of the integration plugins',
+        role: 'Graphics and systems developer: integration plugins',
         lead: 'Connecting game engines to the networks and displays of real cars.',
         points: [
             'Open Simulation Interface for Unity and Unreal Engine 4, with protobuf and ZeroMQ: the ASAM standard that connects sensors, driving functions and simulators.',
@@ -145,7 +145,7 @@ export const stations = [
         title: 'Flux VR',
         years: '2016 – 2017',
         client: 'Usaneers GmbH',
-        role: 'Base implementation of the VR simulator',
+        role: 'VR developer: base implementation of the simulator',
         lead: 'A car interior in VR that you operate with your own hands.',
         points: [
             'Unity VR setup with Leap Motion hand tracking, calibration and inverse kinematics.',

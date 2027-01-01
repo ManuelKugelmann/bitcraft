@@ -100,7 +100,7 @@ export const stations = [
         object: 'A house with solar panels, a battery and a heat pump',
         title: 'Solar power and home automation',
         years: '2023 – 2024',
-        client: 'Private clients',
+        client: 'Private installations',
         role: 'Installer and software engineer',
         lead: 'Photovoltaic systems with telemetry, and heat pumps that follow the power at hand.',
         points: [
@@ -200,7 +200,7 @@ export const stations = [
         points: [
             'Der kleine Drache Kokosnuss – Lernspaß, published by Random House in 2013: seven learning games and three bonus games for children from four to six.',
             'Its framework, 2D mini games, interface and saved progress, in a team of two programmers and an artist.',
-            'Interactive picture-book apps in the same year: Lesestart, Yakari, Elefantenpups and Finn.',
+            'Interactive picture-book apps in the same year: Lesestart for the publisher Oetinger, Yakari, Elefantenpups and Finn.',
             'For the same agency since: project starts, architecture and training, a Bluetooth LE control app in 2020 and a viewer for medical 3D data in 2024.'
         ],
         tags: ['Unity', 'C#', 'NGUI', 'iOS', 'Android'],
@@ -303,10 +303,10 @@ export const stations = [
         short: 'First programs',
         object: 'A Schneider Joyce',
         title: 'Where it began',
-        years: '1991 – 1998',
+        years: '1989 – 1998',
         client: 'Own projects',
         role: 'Kid with a computer',
-        lead: 'ASCII demakes of Wings of Fury and other Atari and C64 classics, on a Schneider Joyce.',
+        lead: 'ASCII demakes of Wings of Fury and other Atari and C64 classics, on a Schneider Joyce, from primary school on.',
         points: [
             'Then small games and animations in Logo, BASIC and Pascal: procedural graphics and pixel art, years before I knew the words for them.',
             'From 1996, multiplayer mods for Quake (CFRAG, DMF) with their own effects, skins, maps and game code.'
@@ -339,7 +339,7 @@ export const history = [
     { when: '06/2024 – 07/2024', what: 'Lung viewer app: consulting on the display of medical 3D data', who: 'NEXT Munich', how: 'Unity, computer graphics' },
     { when: '04/2024 – 07/2024', what: 'Home automation in several buildings: heat pumps run on the solar and battery power at hand', who: 'Private clients', how: 'Building automation, IoT' },
     { when: '11/2023 – 05/2024', what: 'Vehicle positioning for robotic parking: sensor fusion for steering angle and tyre position', who: 'PALIS Projects & Engineering', how: 'C++, Qt, Linux, multithreading' },
-    { when: '09/2023 – 11/2023', what: 'Photovoltaic systems with telemetry: a complete 25 kWp plant and a 1 kWp prototype for hardware as a service', who: 'Private clients', how: 'Photovoltaics, telemetry' },
+    { when: '09/2023 – 11/2023', what: 'Photovoltaic systems with telemetry: a complete 25 kWp plant and a 1 kWp prototype for hardware as a service', who: 'Private installation', how: 'Photovoltaics, telemetry' },
     { when: '07/2020 – 09/2023', what: 'Coffee station, payment and fleet management software', who: 'iovent GmbH', how: 'C#, ASP.NET Core, MongoDB, Angular, embedded Linux' },
     { when: '03/2020 – 05/2020', what: 'Packet sniffer and SOME/IP dissector', who: 'Usaneers GmbH', how: 'Network analysis' },
     { when: '02/2020 – 05/2020', what: 'Bluetooth LE hardware control app, technical consulting', who: 'NEXT Munich', how: 'Mobile, Bluetooth LE' },
@@ -355,7 +355,7 @@ export const history = [
     { when: '10/2013 – 11/2013', what: 'Instrument cluster prototype', who: 'Usaneers GmbH', how: 'Unity, data binding' },
     { when: '11/2013 – 04/2014', what: '.NET software for Windows CE phones and barcode scanners', who: 'EKM EDV-Systeme GmbH', how: '.NET Compact Framework' },
     { when: '09/2013 – 10/2013', what: 'Der kleine Drache Kokosnuss – Lernspaß, learning games for tablets: framework, mini games, interface, persistence', who: 'NEXT Munich', how: 'Unity, C#, NGUI' },
-    { when: '09/2013 – 10/2013', what: 'Interactive picture-book apps: Lesestart, Yakari, Elefantenpups, Finn', who: 'NEXT Munich', how: 'Unity, mobile' },
+    { when: '09/2013 – 10/2013', what: 'Interactive picture-book apps: Lesestart (for Oetinger), Yakari, Elefantenpups, Finn', who: 'NEXT Munich', how: 'Unity, mobile' },
     { when: '05/2013 – 05/2015', what: 'Sensor preprocessing system, extension', who: 'PALIS Projects & Engineering', how: 'C++, Qt, Linux' },
     { when: '12/2011 – 07/2013', what: 'set.a.light 3D, photo studio simulation: technical lead', who: 'elixxier Software GmbH', how: 'Unity, C#, physically based rendering' },
     { when: '06/2009 – 09/2011', what: 'Real-time MMOs and the ChBgLib framework: lead programmer', who: 'Chimera Entertainment GmbH', how: 'C#, Unity, Silverlight, networking' },
